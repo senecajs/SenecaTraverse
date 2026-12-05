@@ -40,3 +40,8 @@ published from a fork, and changes the message API.
 - `repository.url` uses `git+https`, `publishConfig` sets public access, and
   the package includes `CHANGES.md` and no longer ships the TypeScript build
   information file `dist/tsconfig.tsbuildinfo`.
+- The tests use `node:assert/strict` instead of `@hapi/code`, which is
+  removed. `equal` is `equal` or `deepEqual`, `exist` is a null check, `true`
+  is an `equal` to `true`, `most` and `lessThan` are `<=` and `<` checks, and
+  `includes` on a list is `Array.prototype.includes`. The 89 tests are the
+  same. The repository has an `.nvmrc` that selects Node.js 24.

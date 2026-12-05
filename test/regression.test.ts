@@ -1,7 +1,7 @@
 /* Copyright © 2026 Seneca Project Contributors, MIT License. */
 
 import { describe, test } from 'node:test'
-import { expect } from '@hapi/code'
+import assert from 'node:assert/strict'
 
 import Traverse from '..'
 
@@ -26,8 +26,8 @@ describe('Traverse: regression', () => {
     await seneca.ready()
 
     // The caller's array must be untouched by plugin initialisation.
-    expect(parental.length).equal(2)
-    expect(parental).equal([
+    assert.equal(parental.length, 2)
+    assert.deepEqual(parental, [
       ['foo/bar0', 'foo/bar1'],
       ['foo/bar0', 'foo/bar2'],
     ])
@@ -37,8 +37,8 @@ describe('Traverse: regression', () => {
     const depsRes = await seneca.post('sys:traverse,find:deps', {
       rootEntity: 'sys/traverse',
     })
-    expect(depsRes.ok).true()
-    expect(depsRes.deps).equal([['sys/traverse', 'sys/traversetask']])
+    assert.equal(depsRes.ok, true)
+    assert.deepEqual(depsRes.deps, [['sys/traverse', 'sys/traversetask']])
   })
 
   // Bug: processRunTasks reloads the parent each iteration to detect concurrent
@@ -101,6 +101,6 @@ describe('Traverse: regression', () => {
       process.removeListener('unhandledRejection', onRejection)
     }
 
-    expect(rejections).equal([])
+    assert.deepEqual(rejections, [])
   })
 })

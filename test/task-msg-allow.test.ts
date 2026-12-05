@@ -1,7 +1,7 @@
 /* Copyright © 2026 Seneca Project Contributors, MIT License. */
 
 import { describe, test } from 'node:test'
-import { expect } from '@hapi/code'
+import assert from 'node:assert/strict'
 
 import Traverse from '..'
 
@@ -22,12 +22,12 @@ describe('Traverse: task_msg allowlist', () => {
       taskMsg: 'sys:secret,do:exfiltrate',
     })
 
-    expect(res.ok).equal(false)
-    expect(res.why).equal('task-msg-not-allowed')
+    assert.equal(res.ok, false)
+    assert.equal(res.why, 'task-msg-not-allowed')
 
     // No run should have been created for a rejected pattern.
     const runs = await seneca.entity('sys/traverse').list$()
-    expect(runs.length).equal(0)
+    assert.equal(runs.length, 0)
   })
 
   test('accepts a task_msg present in the allowlist', async () => {
@@ -43,8 +43,8 @@ describe('Traverse: task_msg allowlist', () => {
       taskMsg: 'aim:task,allowed:test',
     })
 
-    expect(res.ok).equal(true)
-    expect(res.run.task_msg).equal('aim:task,allowed:test')
+    assert.equal(res.ok, true)
+    assert.equal(res.run.task_msg, 'aim:task,allowed:test')
   })
 
   test('empty allowlist (default) allows any task_msg', async () => {
@@ -57,6 +57,6 @@ describe('Traverse: task_msg allowlist', () => {
       taskMsg: 'anything:goes',
     })
 
-    expect(res.ok).equal(true)
+    assert.equal(res.ok, true)
   })
 })

@@ -1,7 +1,7 @@
 /* Copyright © 2026 Seneca Project Contributors, MIT License. */
 
 import { describe, test } from 'node:test'
-import { expect } from '@hapi/code'
+import assert from 'node:assert/strict'
 
 import Traverse from '..'
 
@@ -41,7 +41,7 @@ describe('Traverse: async completion barrier correctness', () => {
     const tasks = await seneca
       .entity('sys/traversetask')
       .list$({ run_id: runId })
-    expect(tasks.length).equal(childCount)
+    assert.equal(tasks.length, childCount)
 
     // Signal completions one after another — the plugin's contract (one task in
     // flight, no concurrent do:complete).
@@ -50,8 +50,8 @@ describe('Traverse: async completion barrier correctness', () => {
     }
 
     const run = await seneca.entity('sys/traverse').load$(runId)
-    expect(run.completed_tasks).equal(childCount)
-    expect(run.status).equal('completed')
+    assert.equal(run.completed_tasks, childCount)
+    assert.equal(run.status, 'completed')
   })
 
   // At-least-once transports may deliver the same completion more than once.
@@ -84,26 +84,26 @@ describe('Traverse: async completion barrier correctness', () => {
     const tasks = await seneca
       .entity('sys/traversetask')
       .list$({ run_id: runId })
-    expect(tasks.length).equal(2)
+    assert.equal(tasks.length, 2)
 
     // Complete the first task three times.
     for (let i = 0; i < 3; i++) {
       const res = await seneca.post('sys:traverse,on:task,do:complete', {
         taskId: tasks[0].id,
       })
-      expect(res.doneTasks).equal(1)
-      expect(res.run.status).equal('active')
+      assert.equal(res.doneTasks, 1)
+      assert.equal(res.run.status, 'active')
     }
 
     // The second (distinct) task tips the run to completed at count 2, not more.
     const last = await seneca.post('sys:traverse,on:task,do:complete', {
       taskId: tasks[1].id,
     })
-    expect(last.doneTasks).equal(2)
-    expect(last.run.status).equal('completed')
+    assert.equal(last.doneTasks, 2)
+    assert.equal(last.run.status, 'completed')
 
     const run = await seneca.entity('sys/traverse').load$(runId)
-    expect(run.completed_tasks).equal(2)
+    assert.equal(run.completed_tasks, 2)
   })
 
   // A transport delivers a plain object with no entity methods; do:execute must
@@ -139,14 +139,14 @@ describe('Traverse: async completion barrier correctness', () => {
 
     // Simulate transport: a plain data snapshot with no entity methods.
     const plain = { ...task.data$() }
-    expect((plain as any).save$).equal(undefined)
+    assert.equal((plain as any).save$, undefined)
 
     await seneca.post('sys:traverse,on:task,do:execute', { task: plain })
 
     // Persistence worked despite the plain input: status advanced and the
     // downstream task message received the task.
     const reloaded = await seneca.entity('sys/traversetask').load$(task.id)
-    expect(reloaded.status).equal('dispatched')
-    expect(dispatched).includes(task.id)
+    assert.equal(reloaded.status, 'dispatched')
+    assert.ok(dispatched.includes(task.id))
   })
 })

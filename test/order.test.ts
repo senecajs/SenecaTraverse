@@ -1,7 +1,7 @@
 /* Copyright © 2026 Seneca Project Contributors, MIT License. */
 
 import { describe, test } from 'node:test'
-import { expect } from '@hapi/code'
+import assert from 'node:assert/strict'
 
 import Traverse from '..'
 
@@ -47,7 +47,7 @@ async function runChain(reverse: boolean) {
     () => seneca.entity('sys/traverse').load$(createRes.run.id),
     (r: any) => r.status === 'completed',
   )
-  expect(run.status).equal('completed')
+  assert.equal(run.status, 'completed')
 
   const tasks = await seneca
     .entity('sys/traversetask')
@@ -61,7 +61,7 @@ describe('Traverse: execution order', () => {
 
     // Default: root (seq 0) completes first, then each deeper level.
     for (let i = 1; i < bySeq.length; i++) {
-      expect(bySeq[i].done_at > bySeq[i - 1].done_at).equal(true)
+      assert.equal(bySeq[i].done_at > bySeq[i - 1].done_at, true)
     }
   })
 
@@ -70,7 +70,7 @@ describe('Traverse: execution order', () => {
 
     // reverse:true — deepest (seq 2) completes first, root last.
     for (let i = 1; i < bySeq.length; i++) {
-      expect(bySeq[i].done_at < bySeq[i - 1].done_at).equal(true)
+      assert.equal(bySeq[i].done_at < bySeq[i - 1].done_at, true)
     }
   })
 
@@ -85,6 +85,6 @@ describe('Traverse: execution order', () => {
     } catch (e) {
       threw = true
     }
-    expect(threw).equal(true)
+    assert.equal(threw, true)
   })
 })

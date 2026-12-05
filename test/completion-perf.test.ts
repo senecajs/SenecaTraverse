@@ -1,7 +1,7 @@
 /* Copyright © 2026 Seneca Project Contributors, MIT License. */
 
 import { describe, test } from 'node:test'
-import { expect } from '@hapi/code'
+import assert from 'node:assert/strict'
 
 import Traverse from '..'
 
@@ -34,14 +34,14 @@ describe('Traverse: completion uses a bounded next-task query', () => {
       taskMsg: 'aim:task,perf:test',
     })
     const runId = createRes.run.id
-    expect(createRes.run.total_tasks).equal(childCount)
+    assert.equal(createRes.run.total_tasks, childCount)
 
     await seneca.post('sys:traverse,on:run,do:start', { runId })
 
     const tasks = await seneca
       .entity('sys/traversetask')
       .list$({ run_id: runId })
-    expect(tasks.length).equal(childCount)
+    assert.equal(tasks.length, childCount)
 
     // Instrument the completion phase: record the largest task-table list$
     // result. A bounded next-task query returns one row; a full scan returns n.
@@ -69,8 +69,8 @@ describe('Traverse: completion uses a bounded next-task query', () => {
     }
 
     const finalRun = await seneca.entity('sys/traverse').load$(runId)
-    expect(finalRun.status).equal('completed')
-    expect(finalRun.completed_tasks).equal(childCount)
+    assert.equal(finalRun.status, 'completed')
+    assert.equal(finalRun.completed_tasks, childCount)
 
     return maxRows
   }
@@ -80,7 +80,7 @@ describe('Traverse: completion uses a bounded next-task query', () => {
     const large = await measureCompletionScans(60)
 
     // limit$:1 — the query never loads a whole level or the whole table.
-    expect(small).most(1)
-    expect(large).most(1)
+    assert.ok(small <= 1)
+    assert.ok(large <= 1)
   })
 })

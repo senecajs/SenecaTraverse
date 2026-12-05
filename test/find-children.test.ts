@@ -1,7 +1,7 @@
 /* Copyright © 2026 Seneca Project Contributors, MIT License. */
 
 import { describe, test } from 'node:test'
-import { expect } from '@hapi/code'
+import assert from 'node:assert/strict'
 
 import Traverse from '..'
 
@@ -104,7 +104,7 @@ describe('Traverse: find:children', () => {
       rootEntityId: rootEntityId,
     })
 
-    expect(res.children).equal([
+    assert.deepEqual(res.children, [
       // Level 1
       {
         parent_id: rootEntityId,
@@ -207,7 +207,7 @@ describe('Traverse: find:children', () => {
       rootEntityId: rootEntityId,
     })
 
-    expect(res.children).equal([])
+    assert.deepEqual(res.children, [])
   })
 
   test('find-children-no-matching-entities', async () => {
@@ -230,7 +230,7 @@ describe('Traverse: find:children', () => {
       rootEntityId: rootEntityId,
     })
 
-    expect(res.children).equal([])
+    assert.deepEqual(res.children, [])
   })
 
   test('find-children-partial-tree', async () => {
@@ -263,7 +263,7 @@ describe('Traverse: find:children', () => {
     })
 
     // Should only return entities that exist in the data storage
-    expect(res.children).equal([
+    assert.deepEqual(res.children, [
       {
         parent_id: rootEntityId,
         child_id: bar1Ent.id,
@@ -310,7 +310,7 @@ describe('Traverse: find:children', () => {
       rootEntityId: rootEntityId,
     })
 
-    expect(res.children).equal([
+    assert.deepEqual(res.children, [
       {
         parent_id: rootEntityId,
         child_id: projectEnt.id,
@@ -369,7 +369,7 @@ describe('Traverse: find:children', () => {
     })
 
     // Should not include other parent children
-    expect(res.children).equal([
+    assert.deepEqual(res.children, [
       {
         parent_id: rootEntityId,
         child_id: bar1Ent.id,
@@ -404,7 +404,7 @@ describe('Traverse: find:children', () => {
       rootEntityId: rootEntityId,
     })
 
-    expect(res.children).equal([
+    assert.deepEqual(res.children, [
       {
         parent_id: rootEntityId,
         child_id: bar1Ent.id,
@@ -455,7 +455,7 @@ describe('Traverse: find:children', () => {
       rootEntityId: rootEntityId,
     })
 
-    expect(res.children).equal([
+    assert.deepEqual(res.children, [
       {
         parent_id: rootEntityId,
         child_id: bar1Ent.id,
@@ -525,7 +525,7 @@ describe('Traverse: find:children', () => {
       rootEntityId: rootEntityId,
     })
 
-    expect(res.children).equal([
+    assert.deepEqual(res.children, [
       {
         parent_id: rootEntityId,
         child_id: bar1Ent.id,
@@ -585,7 +585,7 @@ describe('Traverse: find:children', () => {
       rootEntityId: rootEntityId,
     })
 
-    expect(res.children).equal([
+    assert.deepEqual(res.children, [
       {
         parent_id: rootEntityId,
         child_id: bar1Ent1.id,
@@ -682,7 +682,7 @@ describe('Traverse: find:children', () => {
       rootEntityId: rootEntityId,
     })
 
-    expect(res.children).equal([
+    assert.deepEqual(res.children, [
       // Level 1: All bar1 children of bar0
       {
         parent_id: rootEntityId,
@@ -829,7 +829,7 @@ describe('Traverse: find:children', () => {
 
     // Should traverse from C,
     // including C->A but NOT A->C
-    expect(res.children).equal([
+    assert.deepEqual(res.children, [
       {
         parent_id: rootEntityId,
         child_id: aEnt.id,

@@ -1,7 +1,7 @@
 /* Copyright © 2026 Seneca Project Contributors, MIT License. */
 
 import { describe, test } from 'node:test'
-import { expect } from '@hapi/code'
+import assert from 'node:assert/strict'
 
 import Seneca from 'seneca'
 
@@ -10,7 +10,7 @@ const TraverseDoc = Traverse
 
 describe('Traverse: load plugin', () => {
   test('load-plugin', async () => {
-    expect(TraverseDoc).exist()
+    assert.ok(null != TraverseDoc)
 
     const seneca = Seneca({ legacy: false })
       .test()
@@ -18,6 +18,6 @@ describe('Traverse: load plugin', () => {
       .use(Traverse)
     await seneca.ready()
 
-    expect(seneca.find_plugin('Traverse')).exist()
+    assert.ok(null != seneca.find_plugin('Traverse'))
   })
 })

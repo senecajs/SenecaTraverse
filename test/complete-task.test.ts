@@ -1,7 +1,7 @@
 /* Copyright © 2026 Seneca Project Contributors, MIT License. */
 
 import { describe, test } from 'node:test'
-import { expect } from '@hapi/code'
+import assert from 'node:assert/strict'
 
 import Traverse from '..'
 
@@ -35,17 +35,17 @@ describe('Traverse: complete task barrier', () => {
       .list$({ run_id: createRes.run.id })
 
     const task = tasks[0]
-    expect(task.status).equal('pending')
+    assert.equal(task.status, 'pending')
 
     const res = await seneca.post('sys:traverse,on:task,do:complete', {
       taskId: task.id,
     })
 
-    expect(res.ok).equal(true)
+    assert.equal(res.ok, true)
 
     const updated = await seneca.entity('sys/traversetask').load$(task.id)
-    expect(updated.status).equal('done')
-    expect(updated.done_at).to.exist()
+    assert.equal(updated.status, 'done')
+    assert.ok(null != updated.done_at)
   })
 
   test('complete-task-stores-result-and-fragment', async () => {
@@ -80,9 +80,9 @@ describe('Traverse: complete task barrier', () => {
     })
 
     const updated = await seneca.entity('sys/traversetask').load$(task.id)
-    expect(updated.status).equal('done')
-    expect(updated.result).equal({ score: 42 })
-    expect(updated.fragment).equal('email@example.com')
+    assert.equal(updated.status, 'done')
+    assert.deepEqual(updated.result, { score: 42 })
+    assert.equal(updated.fragment, 'email@example.com')
   })
 
   test('complete-task-last-task-completes-run', async () => {
@@ -118,15 +118,15 @@ describe('Traverse: complete task barrier', () => {
       .entity('sys/traversetask')
       .list$({ run_id: run.id })
 
-    expect(tasks.length).equal(1)
+    assert.equal(tasks.length, 1)
 
     await seneca.post('sys:traverse,on:task,do:complete', {
       taskId: tasks[0].id,
     })
 
     const updatedRun = await seneca.entity('sys/traverse').load$(run.id)
-    expect(updatedRun.status).equal('completed')
-    expect(updatedRun.completed_at).to.exist()
+    assert.equal(updatedRun.status, 'completed')
+    assert.ok(null != updatedRun.completed_at)
   })
 
   test('complete-task-not-last-does-not-complete-run', async () => {
@@ -168,7 +168,7 @@ describe('Traverse: complete task barrier', () => {
       .entity('sys/traversetask')
       .list$({ run_id: run.id })
 
-    expect(tasks.length).equal(2)
+    assert.equal(tasks.length, 2)
 
     // Complete only the first task
     await seneca.post('sys:traverse,on:task,do:complete', {
@@ -176,7 +176,7 @@ describe('Traverse: complete task barrier', () => {
     })
 
     const updatedRun = await seneca.entity('sys/traverse').load$(run.id)
-    expect(updatedRun.status).equal('active')
+    assert.equal(updatedRun.status, 'active')
   })
 
   test('complete-task-did-complete-hook-fires', async () => {
@@ -226,9 +226,9 @@ describe('Traverse: complete task barrier', () => {
       taskId: tasks[0].id,
     })
 
-    expect(didCompleteRun).to.exist()
-    expect(didCompleteRun.id).equal(run.id)
-    expect(didCompleteRun.status).equal('completed')
+    assert.ok(null != didCompleteRun)
+    assert.equal(didCompleteRun.id, run.id)
+    assert.equal(didCompleteRun.status, 'completed')
   })
 
   test('complete-task-did-complete-not-fired-when-not-last', async () => {
@@ -283,12 +283,12 @@ describe('Traverse: complete task barrier', () => {
     await seneca.post('sys:traverse,on:task,do:complete', {
       taskId: tasks[0].id,
     })
-    expect(completionCount).equal(0)
+    assert.equal(completionCount, 0)
 
     await seneca.post('sys:traverse,on:task,do:complete', {
       taskId: tasks[1].id,
     })
-    expect(completionCount).equal(1)
+    assert.equal(completionCount, 1)
   })
 
   test('complete-task-idempotent-no-double-completion', async () => {
@@ -340,7 +340,7 @@ describe('Traverse: complete task barrier', () => {
     await seneca.post('sys:traverse,on:task,do:complete', { taskId: task.id })
     await seneca.post('sys:traverse,on:task,do:complete', { taskId: task.id })
 
-    expect(completionCount).equal(1)
+    assert.equal(completionCount, 1)
   })
 
   test('completion-via-barrier', async () => {
@@ -409,12 +409,12 @@ describe('Traverse: complete task barrier', () => {
       .list$({ run_id: createRes.run.id })
 
     for (const task of tasks) {
-      expect(task.status).equal('done')
-      expect(task.fragment).to.exist()
+      assert.equal(task.status, 'done')
+      assert.ok(null != task.fragment)
     }
 
-    expect(didCompleteRun).to.exist()
-    expect(didCompleteRun.status).equal('completed')
+    assert.ok(null != didCompleteRun)
+    assert.equal(didCompleteRun.status, 'completed')
   })
 
   test('claim-pin-gates-did-complete', async () => {
@@ -473,9 +473,9 @@ describe('Traverse: complete task barrier', () => {
       taskId: tasks[0].id,
     })
 
-    expect(completionCount).equal(0)
+    assert.equal(completionCount, 0)
     const stillActive = await seneca.entity('sys/traverse').load$(run.id)
-    expect(stillActive.status).equal('active')
+    assert.equal(stillActive.status, 'active')
   })
 
   test('zero-tasks-completes', async () => {
@@ -509,7 +509,7 @@ describe('Traverse: complete task barrier', () => {
       taskMsg: 'aim:task,do:noop',
     })
 
-    expect(createRes.run.total_tasks).equal(0)
+    assert.equal(createRes.run.total_tasks, 0)
 
     await seneca.post('sys:traverse,on:run,do:start', {
       runId: createRes.run.id,
@@ -519,8 +519,8 @@ describe('Traverse: complete task barrier', () => {
       () => seneca.entity('sys/traverse').load$(createRes.run.id),
       (r: any) => r.status === 'completed',
     )
-    expect(run.status).equal('completed')
-    expect(didCompleteRun).to.exist()
-    expect(didCompleteRun.id).equal(createRes.run.id)
+    assert.equal(run.status, 'completed')
+    assert.ok(null != didCompleteRun)
+    assert.equal(didCompleteRun.id, createRes.run.id)
   })
 })

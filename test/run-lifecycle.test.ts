@@ -1,7 +1,7 @@
 /* Copyright © 2026 Seneca Project Contributors, MIT License. */
 
 import { describe, test } from 'node:test'
-import { expect } from '@hapi/code'
+import assert from 'node:assert/strict'
 
 import Traverse from '..'
 
@@ -70,17 +70,17 @@ describe('Traverse: run lifecycle', () => {
       run_id: runEnt.id,
     })
 
-    expect(tasks.length).equal(4)
+    assert.equal(tasks.length, 4)
 
     for (const task of tasks) {
-      expect(task.status).equal('pending')
+      assert.equal(task.status, 'pending')
     }
 
     const startRunRes = await seneca.post('sys:traverse,on:run,do:start', {
       runId: runEnt.id,
     })
 
-    expect(startRunRes.ok).true()
+    assert.equal(startRunRes.ok, true)
 
     await waitFor(
       () => seneca.entity('sys/traverse').load$(runEnt.id),
@@ -91,10 +91,10 @@ describe('Traverse: run lifecycle', () => {
       run_id: runEnt.id,
     })
 
-    expect(tasks.length).equal(4)
+    assert.equal(tasks.length, 4)
 
     for (const task of tasks) {
-      expect(task.status).equal('done')
+      assert.equal(task.status, 'done')
     }
   })
 
@@ -168,17 +168,17 @@ describe('Traverse: run lifecycle', () => {
       run_id: runEnt.id,
     })
 
-    expect(tasks.length).equal(9)
+    assert.equal(tasks.length, 9)
 
     for (const task of tasks) {
-      expect(task.status).equal('pending')
+      assert.equal(task.status, 'pending')
     }
 
     const startRunRes = await seneca.post('sys:traverse,on:run,do:start', {
       runId: runEnt.id,
     })
 
-    expect(startRunRes.ok).equal(true)
+    assert.equal(startRunRes.ok, true)
 
     await waitFor(
       () => seneca.entity('sys/traverse').load$(runEnt.id),
@@ -189,26 +189,26 @@ describe('Traverse: run lifecycle', () => {
       run_id: runEnt.id,
     })
 
-    expect(tasks.length).equal(9)
+    assert.equal(tasks.length, 9)
 
     for (const task of tasks) {
-      expect(task.status).equal('done')
+      assert.equal(task.status, 'done')
     }
 
     // Sequential: no two tasks complete at the same instant.
     const timestamps = tasks.map((t: any) => t.done_at)
-    expect(new Set(timestamps).size).equal(timestamps.length)
+    assert.equal(new Set(timestamps).size, timestamps.length)
 
     // Topological order (default): shallower tasks (lower seq) complete first.
     const byCompletion = [...tasks].sort(
       (a: any, b: any) => a.done_at - b.done_at,
     )
     for (let i = 1; i < byCompletion.length; i++) {
-      expect(byCompletion[i].seq >= byCompletion[i - 1].seq).equal(true)
+      assert.equal(byCompletion[i].seq >= byCompletion[i - 1].seq, true)
     }
 
     const run = await seneca.entity('sys/traverse').load$(runEnt.id)
-    expect(run.status).equal('completed')
+    assert.equal(run.status, 'completed')
   })
 
   test('start-run-no-children', async () => {
@@ -243,8 +243,8 @@ describe('Traverse: run lifecycle', () => {
       run_id: runEnt.id,
     })
 
-    expect(tasks.length).equal(1) // Only root task
-    expect(runEnt.total_tasks).equal(1)
+    assert.equal(tasks.length, 1) // Only root task
+    assert.equal(runEnt.total_tasks, 1)
 
     await seneca.post('sys:traverse,on:run,do:start', {
       runId: runEnt.id,
@@ -259,11 +259,11 @@ describe('Traverse: run lifecycle', () => {
       run_id: runEnt.id,
     })
 
-    expect(tasks[0].status).equal('done')
+    assert.equal(tasks[0].status, 'done')
 
     const run = await seneca.entity('sys/traverse').load$(runEnt.id)
 
-    expect(run.status).equal('completed')
+    assert.equal(run.status, 'completed')
   })
 
   test('star-run-deep', async () => {
@@ -312,7 +312,7 @@ describe('Traverse: run lifecycle', () => {
       run_id: runEnt.id,
     })
 
-    expect(tasks.length).equal(6) // l0 + l1 + l2 + l3 + l4 + l5
+    assert.equal(tasks.length, 6) // l0 + l1 + l2 + l3 + l4 + l5
 
     await seneca.post('sys:traverse,on:run,do:start', {
       runId: runEnt.id,
@@ -328,17 +328,17 @@ describe('Traverse: run lifecycle', () => {
     })
 
     for (const task of tasks) {
-      expect(task.status).equal('done')
+      assert.equal(task.status, 'done')
     }
 
     // Topological order (default): each parent completes before its children.
     const bySeq = [...tasks].sort((a: any, b: any) => a.seq - b.seq)
     for (let i = 1; i < bySeq.length; i++) {
-      expect(bySeq[i].done_at > bySeq[i - 1].done_at).equal(true)
+      assert.equal(bySeq[i].done_at > bySeq[i - 1].done_at, true)
     }
 
     const run = await seneca.entity('sys/traverse').load$(runEnt.id)
-    expect(run.status).equal('completed')
+    assert.equal(run.status, 'completed')
   })
 
   test('stop-run', async () => {
@@ -396,8 +396,8 @@ describe('Traverse: run lifecycle', () => {
       runId: runEnt.id,
     })
 
-    expect(stopRunRes.ok).true()
-    expect(stopRunRes.run.status).equal('stopped')
+    assert.equal(stopRunRes.ok, true)
+    assert.equal(stopRunRes.run.status, 'stopped')
   })
 
   test('stop-run-block-completion', async () => {
@@ -466,14 +466,14 @@ describe('Traverse: run lifecycle', () => {
       () => seneca.entity('sys/traverse').load$(runEnt.id),
       (r: any) => r.completed_tasks >= 1,
     )
-    expect(run.status).equal('stopped')
+    assert.equal(run.status, 'stopped')
 
     const tasks = await seneca.entity('sys/traversetask').list$({
       run_id: runEnt.id,
     })
     // Stop halts dispatch, so tasks remain pending and the run never completes.
     const pending = tasks.filter((t: any) => t.status === 'pending')
-    expect(pending.length >= 1).equal(true)
+    assert.equal(pending.length >= 1, true)
   })
 
   test('restart-run', async () => {
@@ -529,12 +529,12 @@ describe('Traverse: run lifecycle', () => {
 
     // Verify all done, and no new tasks were created.
     tasksRestart.forEach((task: any) => {
-      expect(task.status).equal('done')
+      assert.equal(task.status, 'done')
     })
-    expect(tasksRestart.map((t: any) => t.id).sort()).equal(originalIds)
+    assert.deepEqual(tasksRestart.map((t: any) => t.id).sort(), originalIds)
 
     const run = await seneca.entity('sys/traverse').load$(runEnt.id)
-    expect(run.status).equal('completed')
+    assert.equal(run.status, 'completed')
   })
 
   test('returns-before-tasks-complete', async () => {
@@ -582,10 +582,10 @@ describe('Traverse: run lifecycle', () => {
     })
     const elapsed = Date.now() - startedAt
 
-    expect(startRes.ok).equal(true)
+    assert.equal(startRes.ok, true)
     // returned before the 250 ms task delay — not awaiting tasks
-    expect(elapsed).lessThan(200)
-    expect(executionCount).equal(0)
+    assert.ok(elapsed < 200)
+    assert.equal(executionCount, 0)
 
     // Poll for background completion; a fixed sleep races a slow CI.
     const finalRun = await waitFor(
@@ -594,11 +594,11 @@ describe('Traverse: run lifecycle', () => {
       { timeout: 5000 },
     )
 
-    expect(executionCount).equal(3) // root + 2 children
+    assert.equal(executionCount, 3) // root + 2 children
 
     // completion barrier: run finishes once every task reports done
-    expect(finalRun.status).equal('completed')
-    expect(finalRun.completed_at).exist()
+    assert.equal(finalRun.status, 'completed')
+    assert.ok(null != finalRun.completed_at)
   })
 
   test('completes-only-after-all-tasks-done', async () => {
@@ -642,22 +642,22 @@ describe('Traverse: run lifecycle', () => {
     const tasks = await seneca
       .entity('sys/traversetask')
       .list$({ run_id: runId })
-    expect(tasks.length).equal(2) // root + 1 child
+    assert.equal(tasks.length, 2) // root + 1 child
 
     // Complete the first task — run must stay active.
     const firstRes = await seneca.post('sys:traverse,on:task,do:complete', {
       taskId: tasks[0].id,
     })
-    expect(firstRes.ok).equal(true)
+    assert.equal(firstRes.ok, true)
     const afterFirst = await seneca.entity('sys/traverse').load$(runId)
-    expect(afterFirst.status).equal('active')
+    assert.equal(afterFirst.status, 'active')
 
     // Complete the last task — run advances to completed.
     await seneca.post('sys:traverse,on:task,do:complete', {
       taskId: tasks[1].id,
     })
     const afterLast = await seneca.entity('sys/traverse').load$(runId)
-    expect(afterLast.status).equal('completed')
+    assert.equal(afterLast.status, 'completed')
   })
 
   test('empty-run-completes-immediately', async () => {
@@ -672,12 +672,12 @@ describe('Traverse: run lifecycle', () => {
       rootEntityId: '123',
       taskMsg: 'aim:task,noop:test',
     })
-    expect(createRes.run.total_tasks).equal(0)
+    assert.equal(createRes.run.total_tasks, 0)
 
     const startRes = await seneca.post('sys:traverse,on:run,do:start', {
       runId: createRes.run.id,
     })
-    expect(startRes.run.status).equal('completed')
+    assert.equal(startRes.run.status, 'completed')
   })
 
   // Reverse-BFS guarantee: a parent never runs before its children — so a
@@ -705,7 +705,7 @@ describe('Traverse: run lifecycle', () => {
         const violation = deeper.find(
           (t: any) => t.seq > task.seq && t.status !== 'done',
         )
-        expect(violation).equal(undefined)
+        assert.equal(violation, undefined)
 
         executed.push(task.child_canon)
 
@@ -740,10 +740,10 @@ describe('Traverse: run lifecycle', () => {
     )
 
     // Deepest-first: e2 (seq 2) then e1 (seq 1) then the root e0 (seq 0).
-    expect(executed).equal(['foo/e2', 'foo/e1', 'foo/e0'])
+    assert.deepEqual(executed, ['foo/e2', 'foo/e1', 'foo/e0'])
 
     const run = await seneca.entity('sys/traverse').load$(createRes.run.id)
-    expect(run.status).equal('completed')
+    assert.equal(run.status, 'completed')
   })
 
   test('complete-unknown-task', async () => {
@@ -755,7 +755,7 @@ describe('Traverse: run lifecycle', () => {
     const res = await seneca.post('sys:traverse,on:task,do:complete', {
       taskId: 'does-not-exist',
     })
-    expect(res.ok).equal(true)
+    assert.equal(res.ok, true)
   })
 
   test('dispatch-pin-override', async () => {
@@ -809,7 +809,7 @@ describe('Traverse: run lifecycle', () => {
 
     // Override intercepts every dispatch; default transport never called.
     // Reverse-BFS: the child (seq 1) dispatches before the root (seq 0).
-    expect(dispatched).equal(['foo/b1', 'foo/b0'])
+    assert.deepEqual(dispatched, ['foo/b1', 'foo/b0'])
   })
 
   test('restart-run-previously-stopped', async () => {
@@ -861,7 +861,7 @@ describe('Traverse: run lifecycle', () => {
     const tasksRunStart = await seneca.entity('sys/traversetask').list$({
       run_id: runEnt.id,
     })
-    expect(tasksRunStart.length).equal(3)
+    assert.equal(tasksRunStart.length, 3)
 
     seneca.post('sys:traverse,on:run,do:start', { runId: runEnt.id })
 
@@ -877,11 +877,11 @@ describe('Traverse: run lifecycle', () => {
 
     // Stop halts dispatch: tasks remain pending, the run does not complete.
     const pending = tasksRunStop.filter((t: any) => t.status === 'pending')
-    expect(pending.length >= 1).equal(true)
+    assert.equal(pending.length >= 1, true)
 
     const runStopRes = await seneca.entity('sys/traverse').load$(runEnt.id)
 
-    expect(runStopRes.status).equal('stopped')
+    assert.equal(runStopRes.status, 'stopped')
 
     releaseFirst()
 
@@ -898,23 +898,24 @@ describe('Traverse: run lifecycle', () => {
       run_id: runEnt.id,
     })
 
-    expect(tasksRestart.length).equal(tasksRunStart.length)
+    assert.equal(tasksRestart.length, tasksRunStart.length)
 
     tasksRestart.forEach((task: any) => {
-      expect(task.status).equal('done')
+      assert.equal(task.status, 'done')
     })
-    expect(tasksRestart.map((t: any) => t.id).sort()).equal(
+    assert.deepEqual(
+      tasksRestart.map((t: any) => t.id).sort(),
       tasksRunStart.map((t: any) => t.id).sort(),
     )
 
     // Topological order (default): each parent completes before its children.
     const bySeq = [...tasksRestart].sort((a: any, b: any) => a.seq - b.seq)
     for (let i = 1; i < bySeq.length; i++) {
-      expect(bySeq[i].done_at > bySeq[i - 1].done_at).equal(true)
+      assert.equal(bySeq[i].done_at > bySeq[i - 1].done_at, true)
     }
 
     const run = await seneca.entity('sys/traverse').load$(runEnt.id)
-    expect(run.status).equal('completed')
+    assert.equal(run.status, 'completed')
   })
 
   // A slow dispatch handler makes the flush observable: with awaitDispatch the
@@ -961,9 +962,9 @@ describe('Traverse: run lifecycle', () => {
     }
 
     // awaitDispatch: do:start awaits the slow dispatch, so it has already run.
-    expect(await run(true)).equal(['foo/b0'])
+    assert.deepEqual(await run(true), ['foo/b0'])
 
     // Default: do:start returns before the slow dispatch completes.
-    expect(await run(false)).equal([])
+    assert.deepEqual(await run(false), [])
   })
 })
