@@ -5,7 +5,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 const node_test_1 = require("node:test");
-const code_1 = require("@hapi/code");
+const strict_1 = __importDefault(require("node:assert/strict"));
 const __1 = __importDefault(require(".."));
 const utils_1 = require("./utils");
 (0, node_test_1.describe)('Traverse: find:deps', () => {
@@ -37,7 +37,7 @@ const utils_1 = require("./utils");
             rootEntity: 'foo/bar0',
         });
         // console.log('RES', res)
-        (0, code_1.expect)(res.deps).equal([
+        strict_1.default.deepEqual(res.deps, [
             // Level 0
             ['foo/bar0', 'foo/bar1'],
             ['foo/bar0', 'foo/bar2'],
@@ -72,7 +72,7 @@ const utils_1 = require("./utils");
             rootEntity: 'foo/bar0',
         });
         // console.log('RES', res)
-        (0, code_1.expect)(res.deps).equal([]);
+        strict_1.default.deepEqual(res.deps, []);
     });
     (0, node_test_1.test)('find-deps-no-children', async () => {
         const seneca = (0, utils_1.makeSeneca)().use(__1.default, {
@@ -88,7 +88,7 @@ const utils_1 = require("./utils");
             rootEntity: 'foo/bar0',
         });
         // console.log('RES', res)
-        (0, code_1.expect)(res.deps).equal([]);
+        strict_1.default.deepEqual(res.deps, []);
     });
     (0, node_test_1.test)('find-deps-cycle', async () => {
         const seneca = (0, utils_1.makeSeneca)().use(__1.default, {
@@ -107,7 +107,7 @@ const utils_1 = require("./utils");
         });
         // console.log('RES', res)
         // Should only traverse once, ignoring the cycle
-        (0, code_1.expect)(res.deps).equal([
+        strict_1.default.deepEqual(res.deps, [
             ['foo/bar0', 'foo/bar1'],
             ['foo/bar1', 'foo/bar2'],
         ]);
@@ -130,7 +130,7 @@ const utils_1 = require("./utils");
             rootEntity: 'foo/bar0',
         });
         // Each node visited only once despite cycle
-        (0, code_1.expect)(res.deps).equal([
+        strict_1.default.deepEqual(res.deps, [
             ['foo/bar0', 'foo/bar1'],
             ['foo/bar1', 'foo/bar2'],
             ['foo/bar2', 'foo/bar3'],
@@ -153,7 +153,7 @@ const utils_1 = require("./utils");
             rootEntity: 'foo/bar0',
         });
         // console.log('RES', res)
-        (0, code_1.expect)(res.deps).equal([
+        strict_1.default.deepEqual(res.deps, [
             ['foo/bar0', 'foo/bar1'],
             ['foo/bar1', 'foo/bar2'],
             ['foo/bar2', 'foo/bar3'],
@@ -177,7 +177,7 @@ const utils_1 = require("./utils");
         const res = await seneca.post('sys:traverse,find:deps', {
             rootEntity: 'foo/bar0',
         });
-        (0, code_1.expect)(res.deps).equal([
+        strict_1.default.deepEqual(res.deps, [
             ['foo/bar0', 'foo/bar1'],
             ['foo/bar1', 'foo/bar2'],
         ]);
@@ -201,7 +201,7 @@ const utils_1 = require("./utils");
         });
         // console.log('RES', res)
         // bar3 should only appear once (first path wins)
-        (0, code_1.expect)(res.deps).equal([
+        strict_1.default.deepEqual(res.deps, [
             ['foo/bar0', 'foo/bar1'],
             ['foo/bar0', 'foo/bar2'],
             ['foo/bar1', 'foo/bar3'],
@@ -229,7 +229,7 @@ const utils_1 = require("./utils");
         const res = await seneca.post('sys:traverse,find:deps', {
             rootEntity: 'foo/bar0',
         });
-        (0, code_1.expect)(res.deps).equal([
+        strict_1.default.deepEqual(res.deps, [
             ['foo/bar0', 'foo/bar1'],
             ['foo/bar0', 'foo/bar2'],
             ['foo/bar0', 'foo/bar3'],
@@ -254,7 +254,7 @@ const utils_1 = require("./utils");
             rootEntity: 'foo/bar0',
         });
         // console.log('RES', res)
-        (0, code_1.expect)(res.deps).equal([
+        strict_1.default.deepEqual(res.deps, [
             ['foo/bar0', 'foo/bar1'],
             ['foo/bar1', 'foo/bar2'],
         ]);
@@ -264,7 +264,7 @@ const utils_1 = require("./utils");
         await seneca.ready();
         const res = await seneca.post('sys:traverse,find:deps');
         // console.log('RES', res)
-        (0, code_1.expect)(res.deps).equal([]);
+        strict_1.default.deepEqual(res.deps, []);
     });
     (0, node_test_1.test)('find-deps-l1', async () => {
         const seneca = (0, utils_1.makeSeneca)().use(__1.default, {
@@ -293,7 +293,7 @@ const utils_1 = require("./utils");
         const res = await seneca.post('sys:traverse,find:deps', {
             rootEntity: 'foo/bar1',
         });
-        (0, code_1.expect)(res.deps).equal([
+        strict_1.default.deepEqual(res.deps, [
             // Level 0
             ['foo/bar1', 'foo/bar4'],
             ['foo/bar1', 'foo/bar5'],
@@ -335,7 +335,7 @@ const utils_1 = require("./utils");
         const res = await seneca.post('sys:traverse,find:deps', {
             rootEntity: 'foo/bar1',
         });
-        (0, code_1.expect)(res.deps).equal([
+        strict_1.default.deepEqual(res.deps, [
             // Level 0
             ['foo/bar1', 'foo/bar4'],
             ['foo/bar1', 'foo/bar5'],
@@ -378,7 +378,7 @@ const utils_1 = require("./utils");
         const res = await seneca.post('sys:traverse,find:deps', {
             rootEntity: 'foo/bar1',
         });
-        (0, code_1.expect)(res.deps).equal([
+        strict_1.default.deepEqual(res.deps, [
             // Level 0
             ['foo/bar1', 'foo/bar4'],
             ['foo/bar1', 'foo/bar5'],
@@ -418,7 +418,7 @@ const utils_1 = require("./utils");
             rootEntity: 'foo/bar3',
         });
         // console.log('RES', res)
-        (0, code_1.expect)(res.deps).equal([
+        strict_1.default.deepEqual(res.deps, [
             // Level 0
             ['foo/bar3', 'foo/bar6'],
             // Level 1
@@ -458,7 +458,7 @@ const utils_1 = require("./utils");
         const res = await seneca.post('sys:traverse,find:deps', {
             rootEntity: 'foo/bar3',
         });
-        (0, code_1.expect)(res.deps).equal([
+        strict_1.default.deepEqual(res.deps, [
             // Level 0
             ['foo/bar3', 'foo/bar6'],
             ['foo/bar3', 'foo/bar12'],
@@ -501,7 +501,7 @@ const utils_1 = require("./utils");
         const res = await seneca.post('sys:traverse,find:deps', {
             rootEntity: 'foo/bar3',
         });
-        (0, code_1.expect)(res.deps).equal([
+        strict_1.default.deepEqual(res.deps, [
             // Level 0
             ['foo/bar3', 'foo/bar6'],
             // Level 1
@@ -546,7 +546,7 @@ const utils_1 = require("./utils");
         const res = await seneca.post('sys:traverse,find:deps', {
             rootEntity: 'foo/bar3',
         });
-        (0, code_1.expect)(res.deps).equal([
+        strict_1.default.deepEqual(res.deps, [
             // Level 0
             ['foo/bar3', 'foo/bar6'],
             ['foo/bar3', 'foo/bar12'],
@@ -578,7 +578,7 @@ const utils_1 = require("./utils");
         const res = await seneca.post('sys:traverse,find:deps', {
             rootEntity: 'C',
         });
-        (0, code_1.expect)(res.deps).equal([
+        strict_1.default.deepEqual(res.deps, [
             // Level 0
             ['C', 'A'],
             ['C', 'D'],
@@ -606,7 +606,7 @@ const utils_1 = require("./utils");
             rootEntity: 'X',
         });
         // X has no children
-        (0, code_1.expect)(res.deps).equal([]);
+        strict_1.default.deepEqual(res.deps, []);
     });
     (0, node_test_1.test)('find-deps-deep-linear-chain', async () => {
         const seneca = (0, utils_1.makeSeneca)().use(__1.default, {
@@ -629,7 +629,7 @@ const utils_1 = require("./utils");
         const res = await seneca.post('sys:traverse,find:deps', {
             rootEntity: 'node0',
         });
-        (0, code_1.expect)(res.deps).equal([
+        strict_1.default.deepEqual(res.deps, [
             ['node0', 'node1'],
             ['node1', 'node2'],
             ['node2', 'node3'],
@@ -663,7 +663,7 @@ const utils_1 = require("./utils");
         const res = await seneca.post('sys:traverse,find:deps', {
             rootEntity: 'A',
         });
-        (0, code_1.expect)(res.deps).equal([
+        strict_1.default.deepEqual(res.deps, [
             // Level 0
             ['A', 'B'],
             ['A', 'C'],
@@ -696,7 +696,7 @@ const utils_1 = require("./utils");
             rootEntity: 'A',
         });
         // D is reached first from B (alphabetically first)
-        (0, code_1.expect)(res.deps).equal([
+        strict_1.default.deepEqual(res.deps, [
             // Level 0
             ['A', 'B'],
             ['A', 'C'],
@@ -726,7 +726,7 @@ const utils_1 = require("./utils");
             rootEntity: 'root',
         });
         // Natural sorting: node1, node2, node10, node20
-        (0, code_1.expect)(res.deps).equal([
+        strict_1.default.deepEqual(res.deps, [
             // Level 0
             ['root', 'node1'],
             ['root', 'node2'],
@@ -758,7 +758,7 @@ const utils_1 = require("./utils");
             rootEntity: 'root',
         });
         // target reached first via A (alphabetically first)
-        (0, code_1.expect)(res.deps).equal([
+        strict_1.default.deepEqual(res.deps, [
             // Level 0
             ['root', 'A'],
             ['root', 'B'],
@@ -881,7 +881,7 @@ const utils_1 = require("./utils");
         const res = await seneca.post('sys:traverse,find:deps', {
             rootEntity: 'foo',
         });
-        (0, code_1.expect)(res.deps).equal([
+        strict_1.default.deepEqual(res.deps, [
             // ========== LEVEL 0 ==========
             ['foo', 'bar'],
             ['foo', 'qux'],

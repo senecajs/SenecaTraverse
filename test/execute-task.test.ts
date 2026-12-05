@@ -1,7 +1,7 @@
 /* Copyright © 2026 Seneca Project Contributors, MIT License. */
 
 import { describe, test } from 'node:test'
-import { expect } from '@hapi/code'
+import assert from 'node:assert/strict'
 
 import Traverse from '..'
 
@@ -69,13 +69,13 @@ describe('Traverse: execute task', () => {
       task: taskList[0],
     })
 
-    expect(res.ok).equal(true)
+    assert.equal(res.ok, true)
 
     const taskEnt = await seneca
       .entity('sys/traversetask')
       .load$(taskList[0].id)
 
-    expect(taskEnt.status).equal('done')
+    assert.equal(taskEnt.status, 'done')
   })
 
   test('execute-task-double', async () => {
@@ -130,7 +130,7 @@ describe('Traverse: execute task', () => {
       (t: any) => t.status === 'done',
     )
 
-    expect(executionCount).equal(1)
-    expect(updatedTask.status).equal('done')
+    assert.equal(executionCount, 1)
+    assert.equal(updatedTask.status, 'done')
   })
 })

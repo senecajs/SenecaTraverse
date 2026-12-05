@@ -1,7 +1,7 @@
 /* Copyright © 2026 Seneca Project Contributors, MIT License. */
 
 import { describe, test } from 'node:test'
-import { expect } from '@hapi/code'
+import assert from 'node:assert/strict'
 
 import Traverse from '..'
 
@@ -38,7 +38,7 @@ describe('Traverse: find:deps', () => {
     })
     // console.log('RES', res)
 
-    expect(res.deps).equal([
+    assert.deepEqual(res.deps, [
       // Level 0
       ['foo/bar0', 'foo/bar1'],
       ['foo/bar0', 'foo/bar2'],
@@ -79,7 +79,7 @@ describe('Traverse: find:deps', () => {
     })
     // console.log('RES', res)
 
-    expect(res.deps).equal([])
+    assert.deepEqual(res.deps, [])
   })
 
   test('find-deps-no-children', async () => {
@@ -98,7 +98,7 @@ describe('Traverse: find:deps', () => {
     })
     // console.log('RES', res)
 
-    expect(res.deps).equal([])
+    assert.deepEqual(res.deps, [])
   })
 
   test('find-deps-cycle', async () => {
@@ -120,7 +120,7 @@ describe('Traverse: find:deps', () => {
     // console.log('RES', res)
 
     // Should only traverse once, ignoring the cycle
-    expect(res.deps).equal([
+    assert.deepEqual(res.deps, [
       ['foo/bar0', 'foo/bar1'],
       ['foo/bar1', 'foo/bar2'],
     ])
@@ -146,7 +146,7 @@ describe('Traverse: find:deps', () => {
     })
 
     // Each node visited only once despite cycle
-    expect(res.deps).equal([
+    assert.deepEqual(res.deps, [
       ['foo/bar0', 'foo/bar1'],
       ['foo/bar1', 'foo/bar2'],
       ['foo/bar2', 'foo/bar3'],
@@ -172,7 +172,7 @@ describe('Traverse: find:deps', () => {
     })
     // console.log('RES', res)
 
-    expect(res.deps).equal([
+    assert.deepEqual(res.deps, [
       ['foo/bar0', 'foo/bar1'],
       ['foo/bar1', 'foo/bar2'],
       ['foo/bar2', 'foo/bar3'],
@@ -199,7 +199,7 @@ describe('Traverse: find:deps', () => {
       rootEntity: 'foo/bar0',
     })
 
-    expect(res.deps).equal([
+    assert.deepEqual(res.deps, [
       ['foo/bar0', 'foo/bar1'],
       ['foo/bar1', 'foo/bar2'],
     ])
@@ -226,7 +226,7 @@ describe('Traverse: find:deps', () => {
     // console.log('RES', res)
 
     // bar3 should only appear once (first path wins)
-    expect(res.deps).equal([
+    assert.deepEqual(res.deps, [
       ['foo/bar0', 'foo/bar1'],
       ['foo/bar0', 'foo/bar2'],
       ['foo/bar1', 'foo/bar3'],
@@ -257,7 +257,7 @@ describe('Traverse: find:deps', () => {
       rootEntity: 'foo/bar0',
     })
 
-    expect(res.deps).equal([
+    assert.deepEqual(res.deps, [
       ['foo/bar0', 'foo/bar1'],
       ['foo/bar0', 'foo/bar2'],
       ['foo/bar0', 'foo/bar3'],
@@ -285,7 +285,7 @@ describe('Traverse: find:deps', () => {
     })
     // console.log('RES', res)
 
-    expect(res.deps).equal([
+    assert.deepEqual(res.deps, [
       ['foo/bar0', 'foo/bar1'],
       ['foo/bar1', 'foo/bar2'],
     ])
@@ -298,7 +298,7 @@ describe('Traverse: find:deps', () => {
     const res = await seneca.post('sys:traverse,find:deps')
     // console.log('RES', res)
 
-    expect(res.deps).equal([])
+    assert.deepEqual(res.deps, [])
   })
 
   test('find-deps-l1', async () => {
@@ -330,7 +330,7 @@ describe('Traverse: find:deps', () => {
       rootEntity: 'foo/bar1',
     })
 
-    expect(res.deps).equal([
+    assert.deepEqual(res.deps, [
       // Level 0
       ['foo/bar1', 'foo/bar4'],
       ['foo/bar1', 'foo/bar5'],
@@ -377,7 +377,7 @@ describe('Traverse: find:deps', () => {
       rootEntity: 'foo/bar1',
     })
 
-    expect(res.deps).equal([
+    assert.deepEqual(res.deps, [
       // Level 0
       ['foo/bar1', 'foo/bar4'],
       ['foo/bar1', 'foo/bar5'],
@@ -425,7 +425,7 @@ describe('Traverse: find:deps', () => {
       rootEntity: 'foo/bar1',
     })
 
-    expect(res.deps).equal([
+    assert.deepEqual(res.deps, [
       // Level 0
       ['foo/bar1', 'foo/bar4'],
       ['foo/bar1', 'foo/bar5'],
@@ -470,7 +470,7 @@ describe('Traverse: find:deps', () => {
     })
     // console.log('RES', res)
 
-    expect(res.deps).equal([
+    assert.deepEqual(res.deps, [
       // Level 0
       ['foo/bar3', 'foo/bar6'],
 
@@ -514,7 +514,7 @@ describe('Traverse: find:deps', () => {
       rootEntity: 'foo/bar3',
     })
 
-    expect(res.deps).equal([
+    assert.deepEqual(res.deps, [
       // Level 0
       ['foo/bar3', 'foo/bar6'],
       ['foo/bar3', 'foo/bar12'],
@@ -562,7 +562,7 @@ describe('Traverse: find:deps', () => {
       rootEntity: 'foo/bar3',
     })
 
-    expect(res.deps).equal([
+    assert.deepEqual(res.deps, [
       // Level 0
       ['foo/bar3', 'foo/bar6'],
 
@@ -612,7 +612,7 @@ describe('Traverse: find:deps', () => {
       rootEntity: 'foo/bar3',
     })
 
-    expect(res.deps).equal([
+    assert.deepEqual(res.deps, [
       // Level 0
       ['foo/bar3', 'foo/bar6'],
       ['foo/bar3', 'foo/bar12'],
@@ -649,7 +649,7 @@ describe('Traverse: find:deps', () => {
       rootEntity: 'C',
     })
 
-    expect(res.deps).equal([
+    assert.deepEqual(res.deps, [
       // Level 0
       ['C', 'A'],
       ['C', 'D'],
@@ -682,7 +682,7 @@ describe('Traverse: find:deps', () => {
     })
 
     // X has no children
-    expect(res.deps).equal([])
+    assert.deepEqual(res.deps, [])
   })
 
   test('find-deps-deep-linear-chain', async () => {
@@ -708,7 +708,7 @@ describe('Traverse: find:deps', () => {
       rootEntity: 'node0',
     })
 
-    expect(res.deps).equal([
+    assert.deepEqual(res.deps, [
       ['node0', 'node1'],
       ['node1', 'node2'],
       ['node2', 'node3'],
@@ -745,7 +745,7 @@ describe('Traverse: find:deps', () => {
       rootEntity: 'A',
     })
 
-    expect(res.deps).equal([
+    assert.deepEqual(res.deps, [
       // Level 0
       ['A', 'B'],
       ['A', 'C'],
@@ -783,7 +783,7 @@ describe('Traverse: find:deps', () => {
     })
 
     // D is reached first from B (alphabetically first)
-    expect(res.deps).equal([
+    assert.deepEqual(res.deps, [
       // Level 0
       ['A', 'B'],
       ['A', 'C'],
@@ -818,7 +818,7 @@ describe('Traverse: find:deps', () => {
     })
 
     // Natural sorting: node1, node2, node10, node20
-    expect(res.deps).equal([
+    assert.deepEqual(res.deps, [
       // Level 0
       ['root', 'node1'],
       ['root', 'node2'],
@@ -854,7 +854,7 @@ describe('Traverse: find:deps', () => {
     })
 
     // target reached first via A (alphabetically first)
-    expect(res.deps).equal([
+    assert.deepEqual(res.deps, [
       // Level 0
       ['root', 'A'],
       ['root', 'B'],
@@ -992,7 +992,7 @@ describe('Traverse: find:deps', () => {
       rootEntity: 'foo',
     })
 
-    expect(res.deps).equal([
+    assert.deepEqual(res.deps, [
       // ========== LEVEL 0 ==========
       ['foo', 'bar'],
       ['foo', 'qux'],

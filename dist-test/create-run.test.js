@@ -5,7 +5,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 const node_test_1 = require("node:test");
-const code_1 = require("@hapi/code");
+const strict_1 = __importDefault(require("node:assert/strict"));
 const __1 = __importDefault(require(".."));
 const utils_1 = require("./utils");
 (0, node_test_1.describe)('Traverse: create run', () => {
@@ -52,17 +52,17 @@ const utils_1 = require("./utils");
             rootEntityId: rootEntityId,
             taskMsg: 'aim:task,print:id',
         });
-        (0, code_1.expect)(res.ok).true();
-        (0, code_1.expect)(res.tasksCreated).equal(4);
-        (0, code_1.expect)(res.tasksFailed).equal(0);
+        strict_1.default.equal(res.ok, true);
+        strict_1.default.equal(res.tasksCreated, 4);
+        strict_1.default.equal(res.tasksFailed, 0);
         const runEntRes = await seneca.entity('sys/traverse').list$();
         const runEnt = runEntRes[0];
-        (0, code_1.expect)(res.run.id).equal(runEnt.id);
-        (0, code_1.expect)(runEnt.root_entity).equal(rootEntity);
-        (0, code_1.expect)(runEnt.root_id).equal(rootEntityId);
-        (0, code_1.expect)(runEnt.status).equal('created');
-        (0, code_1.expect)(runEnt.task_msg).equal('aim:task,print:id');
-        (0, code_1.expect)(runEnt.total_tasks).equal(4);
+        strict_1.default.equal(res.run.id, runEnt.id);
+        strict_1.default.equal(runEnt.root_entity, rootEntity);
+        strict_1.default.equal(runEnt.root_id, rootEntityId);
+        strict_1.default.equal(runEnt.status, 'created');
+        strict_1.default.equal(runEnt.task_msg, 'aim:task,print:id');
+        strict_1.default.equal(runEnt.total_tasks, 4);
     });
     (0, node_test_1.test)('create-run-empty-children', async () => {
         const seneca = (0, utils_1.makeSeneca)()
@@ -82,12 +82,12 @@ const utils_1 = require("./utils");
             rootEntityId,
             taskMsg: 'aim:task,print:id',
         });
-        (0, code_1.expect)(createRunRes.ok).true();
-        (0, code_1.expect)(createRunRes.run).to.exist();
-        (0, code_1.expect)(createRunRes.run.total_tasks).to.equal(1);
-        (0, code_1.expect)(createRunRes.tasksCreated).to.equal(1);
-        (0, code_1.expect)(createRunRes.tasksFailed).to.equal(0);
-        (0, code_1.expect)(createRunRes.run.status).to.equal('created');
+        strict_1.default.equal(createRunRes.ok, true);
+        strict_1.default.ok(null != createRunRes.run);
+        strict_1.default.equal(createRunRes.run.total_tasks, 1);
+        strict_1.default.equal(createRunRes.tasksCreated, 1);
+        strict_1.default.equal(createRunRes.tasksFailed, 0);
+        strict_1.default.equal(createRunRes.run.status, 'created');
     });
     (0, node_test_1.test)('create-run-empty-children-no-root-execute', async () => {
         const seneca = (0, utils_1.makeSeneca)()
@@ -108,12 +108,12 @@ const utils_1 = require("./utils");
             rootEntityId,
             taskMsg: 'aim:task,print:id',
         });
-        (0, code_1.expect)(createRunRes.ok).true();
-        (0, code_1.expect)(createRunRes.run).to.exist();
-        (0, code_1.expect)(createRunRes.run.total_tasks).to.equal(0);
-        (0, code_1.expect)(createRunRes.tasksCreated).to.equal(0);
-        (0, code_1.expect)(createRunRes.tasksFailed).to.equal(0);
-        (0, code_1.expect)(createRunRes.run.status).to.equal('created');
+        strict_1.default.equal(createRunRes.ok, true);
+        strict_1.default.ok(null != createRunRes.run);
+        strict_1.default.equal(createRunRes.run.total_tasks, 0);
+        strict_1.default.equal(createRunRes.tasksCreated, 0);
+        strict_1.default.equal(createRunRes.tasksFailed, 0);
+        strict_1.default.equal(createRunRes.run.status, 'created');
     });
     (0, node_test_1.test)('create-run-single-child', async () => {
         const seneca = (0, utils_1.makeSeneca)()
@@ -136,18 +136,18 @@ const utils_1 = require("./utils");
             rootEntityId,
             taskMsg: 'aim:task,print:id',
         });
-        (0, code_1.expect)(createRunRes.ok).true();
-        (0, code_1.expect)(createRunRes.tasksCreated).to.equal(2);
-        (0, code_1.expect)(createRunRes.tasksFailed).to.equal(0);
-        (0, code_1.expect)(createRunRes.run.total_tasks).to.equal(2);
+        strict_1.default.equal(createRunRes.ok, true);
+        strict_1.default.equal(createRunRes.tasksCreated, 2);
+        strict_1.default.equal(createRunRes.tasksFailed, 0);
+        strict_1.default.equal(createRunRes.run.total_tasks, 2);
         const tasks = await seneca.entity('sys/traversetask').list$({
             run_id: createRunRes.run.id,
         });
-        (0, code_1.expect)(tasks.length).to.equal(2);
-        (0, code_1.expect)(tasks[0].status).to.equal('pending');
-        (0, code_1.expect)(tasks[0].task_msg).to.equal('aim:task,print:id');
-        (0, code_1.expect)(tasks[1].status).to.equal('pending');
-        (0, code_1.expect)(tasks[1].task_msg).to.equal('aim:task,print:id');
+        strict_1.default.equal(tasks.length, 2);
+        strict_1.default.equal(tasks[0].status, 'pending');
+        strict_1.default.equal(tasks[0].task_msg, 'aim:task,print:id');
+        strict_1.default.equal(tasks[1].status, 'pending');
+        strict_1.default.equal(tasks[1].task_msg, 'aim:task,print:id');
     });
     (0, node_test_1.test)('create-run-nested-hierarchy', async () => {
         const seneca = (0, utils_1.makeSeneca)()
@@ -234,14 +234,14 @@ const utils_1 = require("./utils");
             rootEntityId,
             taskMsg: 'aim:task,print:id',
         });
-        (0, code_1.expect)(createRunRes.ok).true();
-        (0, code_1.expect)(createRunRes.tasksCreated).to.equal(15);
-        (0, code_1.expect)(createRunRes.tasksFailed).to.equal(0);
-        (0, code_1.expect)(createRunRes.run.total_tasks).to.equal(15);
+        strict_1.default.equal(createRunRes.ok, true);
+        strict_1.default.equal(createRunRes.tasksCreated, 15);
+        strict_1.default.equal(createRunRes.tasksFailed, 0);
+        strict_1.default.equal(createRunRes.run.total_tasks, 15);
         const tasks = await seneca.entity('sys/traversetask').list$({
             run_id: createRunRes.run.id,
         });
-        (0, code_1.expect)(tasks.length).to.equal(15);
+        strict_1.default.equal(tasks.length, 15);
     });
 });
 //# sourceMappingURL=create-run.test.js.map

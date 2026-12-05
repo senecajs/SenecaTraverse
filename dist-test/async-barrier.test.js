@@ -5,7 +5,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 const node_test_1 = require("node:test");
-const code_1 = require("@hapi/code");
+const strict_1 = __importDefault(require("node:assert/strict"));
 const __1 = __importDefault(require(".."));
 const utils_1 = require("./utils");
 (0, node_test_1.describe)('Traverse: async completion barrier correctness', () => {
@@ -36,15 +36,15 @@ const utils_1 = require("./utils");
         const tasks = await seneca
             .entity('sys/traversetask')
             .list$({ run_id: runId });
-        (0, code_1.expect)(tasks.length).equal(childCount);
+        strict_1.default.equal(tasks.length, childCount);
         // Signal completions one after another — the plugin's contract (one task in
         // flight, no concurrent do:complete).
         for (const task of tasks) {
             await seneca.post('sys:traverse,on:task,do:complete', { taskId: task.id });
         }
         const run = await seneca.entity('sys/traverse').load$(runId);
-        (0, code_1.expect)(run.completed_tasks).equal(childCount);
-        (0, code_1.expect)(run.status).equal('completed');
+        strict_1.default.equal(run.completed_tasks, childCount);
+        strict_1.default.equal(run.status, 'completed');
     });
     // At-least-once transports may deliver the same completion more than once.
     // Duplicate signals for one task must not overcount the run.
@@ -71,23 +71,23 @@ const utils_1 = require("./utils");
         const tasks = await seneca
             .entity('sys/traversetask')
             .list$({ run_id: runId });
-        (0, code_1.expect)(tasks.length).equal(2);
+        strict_1.default.equal(tasks.length, 2);
         // Complete the first task three times.
         for (let i = 0; i < 3; i++) {
             const res = await seneca.post('sys:traverse,on:task,do:complete', {
                 taskId: tasks[0].id,
             });
-            (0, code_1.expect)(res.doneTasks).equal(1);
-            (0, code_1.expect)(res.run.status).equal('active');
+            strict_1.default.equal(res.doneTasks, 1);
+            strict_1.default.equal(res.run.status, 'active');
         }
         // The second (distinct) task tips the run to completed at count 2, not more.
         const last = await seneca.post('sys:traverse,on:task,do:complete', {
             taskId: tasks[1].id,
         });
-        (0, code_1.expect)(last.doneTasks).equal(2);
-        (0, code_1.expect)(last.run.status).equal('completed');
+        strict_1.default.equal(last.doneTasks, 2);
+        strict_1.default.equal(last.run.status, 'completed');
         const run = await seneca.entity('sys/traverse').load$(runId);
-        (0, code_1.expect)(run.completed_tasks).equal(2);
+        strict_1.default.equal(run.completed_tasks, 2);
     });
     // A transport delivers a plain object with no entity methods; do:execute must
     // rebuild a live entity so the status write still persists.
@@ -117,13 +117,13 @@ const utils_1 = require("./utils");
         });
         // Simulate transport: a plain data snapshot with no entity methods.
         const plain = { ...task.data$() };
-        (0, code_1.expect)(plain.save$).equal(undefined);
+        strict_1.default.equal(plain.save$, undefined);
         await seneca.post('sys:traverse,on:task,do:execute', { task: plain });
         // Persistence worked despite the plain input: status advanced and the
         // downstream task message received the task.
         const reloaded = await seneca.entity('sys/traversetask').load$(task.id);
-        (0, code_1.expect)(reloaded.status).equal('dispatched');
-        (0, code_1.expect)(dispatched).includes(task.id);
+        strict_1.default.equal(reloaded.status, 'dispatched');
+        strict_1.default.ok(dispatched.includes(task.id));
     });
 });
 //# sourceMappingURL=async-barrier.test.js.map

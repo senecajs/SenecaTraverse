@@ -5,7 +5,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 const node_test_1 = require("node:test");
-const code_1 = require("@hapi/code");
+const strict_1 = __importDefault(require("node:assert/strict"));
 const __1 = __importDefault(require(".."));
 const utils_1 = require("./utils");
 // createTaskEntity is transport-agnostic: reuse a method-preserving entity
@@ -48,18 +48,18 @@ const utils_1 = require("./utils");
             return originalSave(...args);
         };
         await seneca.post('sys:traverse,on:task,do:execute', { task });
-        (0, code_1.expect)(ownSaveCalled).equal(true);
+        strict_1.default.equal(ownSaveCalled, true);
         const reloaded = await seneca.entity('sys/traversetask').load$(task.id);
-        (0, code_1.expect)(reloaded.status).equal('dispatched');
+        strict_1.default.equal(reloaded.status, 'dispatched');
     });
     // Methods lost (plain JSON): must rehydrate so the status write persists.
     (0, node_test_1.test)('lossy transport (plain object) is rehydrated and persists', async () => {
         const { seneca, task } = await setup();
         const plain = { ...task.data$() };
-        (0, code_1.expect)(plain.save$).equal(undefined);
+        strict_1.default.equal(plain.save$, undefined);
         await seneca.post('sys:traverse,on:task,do:execute', { task: plain });
         const reloaded = await seneca.entity('sys/traversetask').load$(task.id);
-        (0, code_1.expect)(reloaded.status).equal('dispatched');
+        strict_1.default.equal(reloaded.status, 'dispatched');
     });
 });
 //# sourceMappingURL=create-task-entity.test.js.map

@@ -1,7 +1,7 @@
 /* Copyright © 2026 Seneca Project Contributors, MIT License. */
 
 import { describe, test } from 'node:test'
-import { expect } from '@hapi/code'
+import assert from 'node:assert/strict'
 
 import Traverse from '..'
 
@@ -58,20 +58,20 @@ describe('Traverse: create run', () => {
       taskMsg: 'aim:task,print:id',
     })
 
-    expect(res.ok).true()
-    expect(res.tasksCreated).equal(4)
-    expect(res.tasksFailed).equal(0)
+    assert.equal(res.ok, true)
+    assert.equal(res.tasksCreated, 4)
+    assert.equal(res.tasksFailed, 0)
 
     const runEntRes = await seneca.entity('sys/traverse').list$()
     const runEnt = runEntRes[0]
 
-    expect(res.run.id).equal(runEnt.id)
+    assert.equal(res.run.id, runEnt.id)
 
-    expect(runEnt.root_entity).equal(rootEntity)
-    expect(runEnt.root_id).equal(rootEntityId)
-    expect(runEnt.status).equal('created')
-    expect(runEnt.task_msg).equal('aim:task,print:id')
-    expect(runEnt.total_tasks).equal(4)
+    assert.equal(runEnt.root_entity, rootEntity)
+    assert.equal(runEnt.root_id, rootEntityId)
+    assert.equal(runEnt.status, 'created')
+    assert.equal(runEnt.task_msg, 'aim:task,print:id')
+    assert.equal(runEnt.total_tasks, 4)
   })
 
   test('create-run-empty-children', async () => {
@@ -95,12 +95,12 @@ describe('Traverse: create run', () => {
       taskMsg: 'aim:task,print:id',
     })
 
-    expect(createRunRes.ok).true()
-    expect(createRunRes.run).to.exist()
-    expect(createRunRes.run.total_tasks).to.equal(1)
-    expect(createRunRes.tasksCreated).to.equal(1)
-    expect(createRunRes.tasksFailed).to.equal(0)
-    expect(createRunRes.run.status).to.equal('created')
+    assert.equal(createRunRes.ok, true)
+    assert.ok(null != createRunRes.run)
+    assert.equal(createRunRes.run.total_tasks, 1)
+    assert.equal(createRunRes.tasksCreated, 1)
+    assert.equal(createRunRes.tasksFailed, 0)
+    assert.equal(createRunRes.run.status, 'created')
   })
 
   test('create-run-empty-children-no-root-execute', async () => {
@@ -125,12 +125,12 @@ describe('Traverse: create run', () => {
       taskMsg: 'aim:task,print:id',
     })
 
-    expect(createRunRes.ok).true()
-    expect(createRunRes.run).to.exist()
-    expect(createRunRes.run.total_tasks).to.equal(0)
-    expect(createRunRes.tasksCreated).to.equal(0)
-    expect(createRunRes.tasksFailed).to.equal(0)
-    expect(createRunRes.run.status).to.equal('created')
+    assert.equal(createRunRes.ok, true)
+    assert.ok(null != createRunRes.run)
+    assert.equal(createRunRes.run.total_tasks, 0)
+    assert.equal(createRunRes.tasksCreated, 0)
+    assert.equal(createRunRes.tasksFailed, 0)
+    assert.equal(createRunRes.run.status, 'created')
   })
 
   test('create-run-single-child', async () => {
@@ -158,19 +158,19 @@ describe('Traverse: create run', () => {
       taskMsg: 'aim:task,print:id',
     })
 
-    expect(createRunRes.ok).true()
-    expect(createRunRes.tasksCreated).to.equal(2)
-    expect(createRunRes.tasksFailed).to.equal(0)
-    expect(createRunRes.run.total_tasks).to.equal(2)
+    assert.equal(createRunRes.ok, true)
+    assert.equal(createRunRes.tasksCreated, 2)
+    assert.equal(createRunRes.tasksFailed, 0)
+    assert.equal(createRunRes.run.total_tasks, 2)
 
     const tasks = await seneca.entity('sys/traversetask').list$({
       run_id: createRunRes.run.id,
     })
-    expect(tasks.length).to.equal(2)
-    expect(tasks[0].status).to.equal('pending')
-    expect(tasks[0].task_msg).to.equal('aim:task,print:id')
-    expect(tasks[1].status).to.equal('pending')
-    expect(tasks[1].task_msg).to.equal('aim:task,print:id')
+    assert.equal(tasks.length, 2)
+    assert.equal(tasks[0].status, 'pending')
+    assert.equal(tasks[0].task_msg, 'aim:task,print:id')
+    assert.equal(tasks[1].status, 'pending')
+    assert.equal(tasks[1].task_msg, 'aim:task,print:id')
   })
 
   test('create-run-nested-hierarchy', async () => {
@@ -271,14 +271,14 @@ describe('Traverse: create run', () => {
       taskMsg: 'aim:task,print:id',
     })
 
-    expect(createRunRes.ok).true()
-    expect(createRunRes.tasksCreated).to.equal(15)
-    expect(createRunRes.tasksFailed).to.equal(0)
-    expect(createRunRes.run.total_tasks).to.equal(15)
+    assert.equal(createRunRes.ok, true)
+    assert.equal(createRunRes.tasksCreated, 15)
+    assert.equal(createRunRes.tasksFailed, 0)
+    assert.equal(createRunRes.run.total_tasks, 15)
 
     const tasks = await seneca.entity('sys/traversetask').list$({
       run_id: createRunRes.run.id,
     })
-    expect(tasks.length).to.equal(15)
+    assert.equal(tasks.length, 15)
   })
 })

@@ -5,7 +5,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 const node_test_1 = require("node:test");
-const code_1 = require("@hapi/code");
+const strict_1 = __importDefault(require("node:assert/strict"));
 const __1 = __importDefault(require(".."));
 const utils_1 = require("./utils");
 (0, node_test_1.describe)('Traverse: execute task', () => {
@@ -60,11 +60,11 @@ const utils_1 = require("./utils");
         const res = await seneca.post('sys:traverse,on:task,do:execute', {
             task: taskList[0],
         });
-        (0, code_1.expect)(res.ok).equal(true);
+        strict_1.default.equal(res.ok, true);
         const taskEnt = await seneca
             .entity('sys/traversetask')
             .load$(taskList[0].id);
-        (0, code_1.expect)(taskEnt.status).equal('done');
+        strict_1.default.equal(taskEnt.status, 'done');
     });
     (0, node_test_1.test)('execute-task-double', async () => {
         let executionCount = 0;
@@ -101,8 +101,8 @@ const utils_1 = require("./utils");
         const exec2 = seneca.post('sys:traverse,on:task,do:execute', { task });
         await Promise.all([exec1, exec2]);
         const updatedTask = await (0, utils_1.waitFor)(() => seneca.entity('sys/traversetask').load$(task.id), (t) => t.status === 'done');
-        (0, code_1.expect)(executionCount).equal(1);
-        (0, code_1.expect)(updatedTask.status).equal('done');
+        strict_1.default.equal(executionCount, 1);
+        strict_1.default.equal(updatedTask.status, 'done');
     });
 });
 //# sourceMappingURL=execute-task.test.js.map

@@ -1,7 +1,7 @@
 /* Copyright © 2026 Seneca Project Contributors, MIT License. */
 
 import { describe, test } from 'node:test'
-import { expect } from '@hapi/code'
+import assert from 'node:assert/strict'
 
 import Traverse from '..'
 
@@ -31,9 +31,9 @@ describe('Traverse: atomic rollback', () => {
       taskMsg: 'aim:task,run:test',
     })
 
-    expect(createRes.ok).equal(true)
-    expect(createRes.tasksCreated).equal(2) // root + child
-    expect(createRes.tasksFailed).equal(0)
+    assert.equal(createRes.ok, true)
+    assert.equal(createRes.tasksCreated, 2) // root + child
+    assert.equal(createRes.tasksFailed, 0)
 
     await seneca.post('sys:traverse,on:run,do:start', {
       runId: createRes.run.id,
@@ -43,7 +43,7 @@ describe('Traverse: atomic rollback', () => {
       () => seneca.entity('sys/traverse').load$(createRes.run.id),
       (r: any) => r.status === 'completed',
     )
-    expect(run.status).equal('completed')
+    assert.equal(run.status, 'completed')
   })
 
   test('stop-halts-the-run', async () => {
@@ -93,7 +93,7 @@ describe('Traverse: atomic rollback', () => {
       taskMsg: 'aim:task,stop:test',
     })
 
-    expect(createRes.tasksCreated).equal(4) // root + d1 + d2 + d3
+    assert.equal(createRes.tasksCreated, 4) // root + d1 + d2 + d3
 
     seneca.post('sys:traverse,on:run,do:start', { runId: createRes.run.id })
 
@@ -110,8 +110,8 @@ describe('Traverse: atomic rollback', () => {
       () => seneca.entity('sys/traverse').load$(createRes.run.id),
       (r: any) => r.completed_tasks >= 1,
     )
-    expect(run.status).equal('stopped')
-    expect(dispatched.length).lessThan(4)
+    assert.equal(run.status, 'stopped')
+    assert.ok(dispatched.length < 4)
   })
 
   test('create-run-rolls-back-all-on-partial-failure', async () => {
@@ -152,16 +152,16 @@ describe('Traverse: atomic rollback', () => {
       taskMsg: 'aim:task,rollback:fail',
     })
 
-    expect(createRes.ok).equal(false)
-    expect(createRes.why).equal('task-create-failed')
-    expect(createRes.tasksCreated).equal(0)
-    expect(createRes.tasksFailed).equal(1)
+    assert.equal(createRes.ok, false)
+    assert.equal(createRes.why, 'task-create-failed')
+    assert.equal(createRes.tasksCreated, 0)
+    assert.equal(createRes.tasksFailed, 1)
 
     const runs = await seneca.entity('sys/traverse').list$({})
-    expect(runs.length).equal(0)
+    assert.equal(runs.length, 0)
 
     const leaked = await seneca.entity('sys/traversetask').list$({})
-    expect(leaked.length).equal(0)
+    assert.equal(leaked.length, 0)
   })
 
   test('create-run-no-leaked-tasks-on-success', async () => {
@@ -193,14 +193,14 @@ describe('Traverse: atomic rollback', () => {
       taskMsg: 'aim:task,rollback:test',
     })
 
-    expect(createRes.ok).equal(true)
-    expect(createRes.tasksFailed).equal(0)
-    expect(createRes.tasksCreated).equal(3) // root + 2 children
-    expect(createRes.run.total_tasks).equal(3)
+    assert.equal(createRes.ok, true)
+    assert.equal(createRes.tasksFailed, 0)
+    assert.equal(createRes.tasksCreated, 3) // root + 2 children
+    assert.equal(createRes.run.total_tasks, 3)
 
     const allTasks = await seneca
       .entity('sys/traversetask')
       .list$({ run_id: createRes.run.id })
-    expect(allTasks.length).equal(3)
+    assert.equal(allTasks.length, 3)
   })
 })

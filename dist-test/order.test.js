@@ -5,7 +5,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 const node_test_1 = require("node:test");
-const code_1 = require("@hapi/code");
+const strict_1 = __importDefault(require("node:assert/strict"));
 const __1 = __importDefault(require(".."));
 const utils_1 = require("./utils");
 // A linear chain root(l0) → l1 → l2. Returns the tasks sorted by seq once the
@@ -41,7 +41,7 @@ async function runChain(reverse) {
         runId: createRes.run.id,
     });
     const run = await (0, utils_1.waitFor)(() => seneca.entity('sys/traverse').load$(createRes.run.id), (r) => r.status === 'completed');
-    (0, code_1.expect)(run.status).equal('completed');
+    strict_1.default.equal(run.status, 'completed');
     const tasks = await seneca
         .entity('sys/traversetask')
         .list$({ run_id: createRes.run.id });
@@ -52,14 +52,14 @@ async function runChain(reverse) {
         const bySeq = await runChain(false);
         // Default: root (seq 0) completes first, then each deeper level.
         for (let i = 1; i < bySeq.length; i++) {
-            (0, code_1.expect)(bySeq[i].done_at > bySeq[i - 1].done_at).equal(true);
+            strict_1.default.equal(bySeq[i].done_at > bySeq[i - 1].done_at, true);
         }
     });
     (0, node_test_1.test)('reverse-order-children-before-parent', async () => {
         const bySeq = await runChain(true);
         // reverse:true — deepest (seq 2) completes first, root last.
         for (let i = 1; i < bySeq.length; i++) {
-            (0, code_1.expect)(bySeq[i].done_at < bySeq[i - 1].done_at).equal(true);
+            strict_1.default.equal(bySeq[i].done_at < bySeq[i - 1].done_at, true);
         }
     });
     (0, node_test_1.test)('invalid-message-property-rejected', async () => {
@@ -73,7 +73,7 @@ async function runChain(reverse) {
         catch (e) {
             threw = true;
         }
-        (0, code_1.expect)(threw).equal(true);
+        strict_1.default.equal(threw, true);
     });
 });
 //# sourceMappingURL=order.test.js.map

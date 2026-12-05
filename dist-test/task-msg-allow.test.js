@@ -5,7 +5,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 const node_test_1 = require("node:test");
-const code_1 = require("@hapi/code");
+const strict_1 = __importDefault(require("node:assert/strict"));
 const __1 = __importDefault(require(".."));
 const utils_1 = require("./utils");
 // `task_msg` is an arbitrary Seneca pattern; the allowlist closes the
@@ -21,11 +21,11 @@ const utils_1 = require("./utils");
             rootEntityId: '1',
             taskMsg: 'sys:secret,do:exfiltrate',
         });
-        (0, code_1.expect)(res.ok).equal(false);
-        (0, code_1.expect)(res.why).equal('task-msg-not-allowed');
+        strict_1.default.equal(res.ok, false);
+        strict_1.default.equal(res.why, 'task-msg-not-allowed');
         // No run should have been created for a rejected pattern.
         const runs = await seneca.entity('sys/traverse').list$();
-        (0, code_1.expect)(runs.length).equal(0);
+        strict_1.default.equal(runs.length, 0);
     });
     (0, node_test_1.test)('accepts a task_msg present in the allowlist', async () => {
         const seneca = (0, utils_1.makeSeneca)().use(__1.default, {
@@ -38,8 +38,8 @@ const utils_1 = require("./utils");
             rootEntityId: '1',
             taskMsg: 'aim:task,allowed:test',
         });
-        (0, code_1.expect)(res.ok).equal(true);
-        (0, code_1.expect)(res.run.task_msg).equal('aim:task,allowed:test');
+        strict_1.default.equal(res.ok, true);
+        strict_1.default.equal(res.run.task_msg, 'aim:task,allowed:test');
     });
     (0, node_test_1.test)('empty allowlist (default) allows any task_msg', async () => {
         const seneca = (0, utils_1.makeSeneca)().use(__1.default, { rootExecute: false });
@@ -49,7 +49,7 @@ const utils_1 = require("./utils");
             rootEntityId: '1',
             taskMsg: 'anything:goes',
         });
-        (0, code_1.expect)(res.ok).equal(true);
+        strict_1.default.equal(res.ok, true);
     });
 });
 //# sourceMappingURL=task-msg-allow.test.js.map

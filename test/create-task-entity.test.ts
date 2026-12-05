@@ -1,7 +1,7 @@
 /* Copyright © 2026 Seneca Project Contributors, MIT License. */
 
 import { describe, test } from 'node:test'
-import { expect } from '@hapi/code'
+import assert from 'node:assert/strict'
 
 import Traverse from '..'
 
@@ -55,10 +55,10 @@ describe('Traverse: createTaskEntity transport handling', () => {
 
     await seneca.post('sys:traverse,on:task,do:execute', { task })
 
-    expect(ownSaveCalled).equal(true)
+    assert.equal(ownSaveCalled, true)
 
     const reloaded = await seneca.entity('sys/traversetask').load$(task.id)
-    expect(reloaded.status).equal('dispatched')
+    assert.equal(reloaded.status, 'dispatched')
   })
 
   // Methods lost (plain JSON): must rehydrate so the status write persists.
@@ -66,11 +66,11 @@ describe('Traverse: createTaskEntity transport handling', () => {
     const { seneca, task } = await setup()
 
     const plain = { ...task.data$() }
-    expect((plain as any).save$).equal(undefined)
+    assert.equal((plain as any).save$, undefined)
 
     await seneca.post('sys:traverse,on:task,do:execute', { task: plain })
 
     const reloaded = await seneca.entity('sys/traversetask').load$(task.id)
-    expect(reloaded.status).equal('dispatched')
+    assert.equal(reloaded.status, 'dispatched')
   })
 })

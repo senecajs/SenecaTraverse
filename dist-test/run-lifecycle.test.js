@@ -5,7 +5,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 const node_test_1 = require("node:test");
-const code_1 = require("@hapi/code");
+const strict_1 = __importDefault(require("node:assert/strict"));
 const __1 = __importDefault(require(".."));
 const utils_1 = require("./utils");
 (0, node_test_1.describe)('Traverse: run lifecycle', () => {
@@ -60,21 +60,21 @@ const utils_1 = require("./utils");
         let tasks = await seneca.entity('sys/traversetask').list$({
             run_id: runEnt.id,
         });
-        (0, code_1.expect)(tasks.length).equal(4);
+        strict_1.default.equal(tasks.length, 4);
         for (const task of tasks) {
-            (0, code_1.expect)(task.status).equal('pending');
+            strict_1.default.equal(task.status, 'pending');
         }
         const startRunRes = await seneca.post('sys:traverse,on:run,do:start', {
             runId: runEnt.id,
         });
-        (0, code_1.expect)(startRunRes.ok).true();
+        strict_1.default.equal(startRunRes.ok, true);
         await (0, utils_1.waitFor)(() => seneca.entity('sys/traverse').load$(runEnt.id), (r) => r.status === 'completed');
         tasks = await seneca.entity('sys/traversetask').list$({
             run_id: runEnt.id,
         });
-        (0, code_1.expect)(tasks.length).equal(4);
+        strict_1.default.equal(tasks.length, 4);
         for (const task of tasks) {
-            (0, code_1.expect)(task.status).equal('done');
+            strict_1.default.equal(task.status, 'done');
         }
     });
     (0, node_test_1.test)('start-run-with-client-sleep', async () => {
@@ -136,32 +136,32 @@ const utils_1 = require("./utils");
         let tasks = await seneca.entity('sys/traversetask').list$({
             run_id: runEnt.id,
         });
-        (0, code_1.expect)(tasks.length).equal(9);
+        strict_1.default.equal(tasks.length, 9);
         for (const task of tasks) {
-            (0, code_1.expect)(task.status).equal('pending');
+            strict_1.default.equal(task.status, 'pending');
         }
         const startRunRes = await seneca.post('sys:traverse,on:run,do:start', {
             runId: runEnt.id,
         });
-        (0, code_1.expect)(startRunRes.ok).equal(true);
+        strict_1.default.equal(startRunRes.ok, true);
         await (0, utils_1.waitFor)(() => seneca.entity('sys/traverse').load$(runEnt.id), (r) => r.status === 'completed');
         tasks = await seneca.entity('sys/traversetask').list$({
             run_id: runEnt.id,
         });
-        (0, code_1.expect)(tasks.length).equal(9);
+        strict_1.default.equal(tasks.length, 9);
         for (const task of tasks) {
-            (0, code_1.expect)(task.status).equal('done');
+            strict_1.default.equal(task.status, 'done');
         }
         // Sequential: no two tasks complete at the same instant.
         const timestamps = tasks.map((t) => t.done_at);
-        (0, code_1.expect)(new Set(timestamps).size).equal(timestamps.length);
+        strict_1.default.equal(new Set(timestamps).size, timestamps.length);
         // Topological order (default): shallower tasks (lower seq) complete first.
         const byCompletion = [...tasks].sort((a, b) => a.done_at - b.done_at);
         for (let i = 1; i < byCompletion.length; i++) {
-            (0, code_1.expect)(byCompletion[i].seq >= byCompletion[i - 1].seq).equal(true);
+            strict_1.default.equal(byCompletion[i].seq >= byCompletion[i - 1].seq, true);
         }
         const run = await seneca.entity('sys/traverse').load$(runEnt.id);
-        (0, code_1.expect)(run.status).equal('completed');
+        strict_1.default.equal(run.status, 'completed');
     });
     (0, node_test_1.test)('start-run-no-children', async () => {
         const seneca = (0, utils_1.makeSeneca)()
@@ -186,8 +186,8 @@ const utils_1 = require("./utils");
         let tasks = await seneca.entity('sys/traversetask').list$({
             run_id: runEnt.id,
         });
-        (0, code_1.expect)(tasks.length).equal(1); // Only root task
-        (0, code_1.expect)(runEnt.total_tasks).equal(1);
+        strict_1.default.equal(tasks.length, 1); // Only root task
+        strict_1.default.equal(runEnt.total_tasks, 1);
         await seneca.post('sys:traverse,on:run,do:start', {
             runId: runEnt.id,
         });
@@ -195,9 +195,9 @@ const utils_1 = require("./utils");
         tasks = await seneca.entity('sys/traversetask').list$({
             run_id: runEnt.id,
         });
-        (0, code_1.expect)(tasks[0].status).equal('done');
+        strict_1.default.equal(tasks[0].status, 'done');
         const run = await seneca.entity('sys/traverse').load$(runEnt.id);
-        (0, code_1.expect)(run.status).equal('completed');
+        strict_1.default.equal(run.status, 'completed');
     });
     (0, node_test_1.test)('star-run-deep', async () => {
         const seneca = (0, utils_1.makeSeneca)()
@@ -237,7 +237,7 @@ const utils_1 = require("./utils");
         let tasks = await seneca.entity('sys/traversetask').list$({
             run_id: runEnt.id,
         });
-        (0, code_1.expect)(tasks.length).equal(6); // l0 + l1 + l2 + l3 + l4 + l5
+        strict_1.default.equal(tasks.length, 6); // l0 + l1 + l2 + l3 + l4 + l5
         await seneca.post('sys:traverse,on:run,do:start', {
             runId: runEnt.id,
         });
@@ -246,15 +246,15 @@ const utils_1 = require("./utils");
             run_id: runEnt.id,
         });
         for (const task of tasks) {
-            (0, code_1.expect)(task.status).equal('done');
+            strict_1.default.equal(task.status, 'done');
         }
         // Topological order (default): each parent completes before its children.
         const bySeq = [...tasks].sort((a, b) => a.seq - b.seq);
         for (let i = 1; i < bySeq.length; i++) {
-            (0, code_1.expect)(bySeq[i].done_at > bySeq[i - 1].done_at).equal(true);
+            strict_1.default.equal(bySeq[i].done_at > bySeq[i - 1].done_at, true);
         }
         const run = await seneca.entity('sys/traverse').load$(runEnt.id);
-        (0, code_1.expect)(run.status).equal('completed');
+        strict_1.default.equal(run.status, 'completed');
     });
     (0, node_test_1.test)('stop-run', async () => {
         const seneca = (0, utils_1.makeSeneca)()
@@ -299,8 +299,8 @@ const utils_1 = require("./utils");
         const stopRunRes = await seneca.post('sys:traverse,on:run,do:stop', {
             runId: runEnt.id,
         });
-        (0, code_1.expect)(stopRunRes.ok).true();
-        (0, code_1.expect)(stopRunRes.run.status).equal('stopped');
+        strict_1.default.equal(stopRunRes.ok, true);
+        strict_1.default.equal(stopRunRes.run.status, 'stopped');
     });
     (0, node_test_1.test)('stop-run-block-completion', async () => {
         let dispatchedCount = 0;
@@ -356,13 +356,13 @@ const utils_1 = require("./utils");
         releaseFirst();
         // Released task completes; dispatchNext sees a stopped run, no chaining.
         const run = await (0, utils_1.waitFor)(() => seneca.entity('sys/traverse').load$(runEnt.id), (r) => r.completed_tasks >= 1);
-        (0, code_1.expect)(run.status).equal('stopped');
+        strict_1.default.equal(run.status, 'stopped');
         const tasks = await seneca.entity('sys/traversetask').list$({
             run_id: runEnt.id,
         });
         // Stop halts dispatch, so tasks remain pending and the run never completes.
         const pending = tasks.filter((t) => t.status === 'pending');
-        (0, code_1.expect)(pending.length >= 1).equal(true);
+        strict_1.default.equal(pending.length >= 1, true);
     });
     (0, node_test_1.test)('restart-run', async () => {
         const seneca = (0, utils_1.makeSeneca)()
@@ -404,11 +404,11 @@ const utils_1 = require("./utils");
         });
         // Verify all done, and no new tasks were created.
         tasksRestart.forEach((task) => {
-            (0, code_1.expect)(task.status).equal('done');
+            strict_1.default.equal(task.status, 'done');
         });
-        (0, code_1.expect)(tasksRestart.map((t) => t.id).sort()).equal(originalIds);
+        strict_1.default.deepEqual(tasksRestart.map((t) => t.id).sort(), originalIds);
         const run = await seneca.entity('sys/traverse').load$(runEnt.id);
-        (0, code_1.expect)(run.status).equal('completed');
+        strict_1.default.equal(run.status, 'completed');
     });
     (0, node_test_1.test)('returns-before-tasks-complete', async () => {
         let executionCount = 0;
@@ -447,16 +447,16 @@ const utils_1 = require("./utils");
             runId: runEnt.id,
         });
         const elapsed = Date.now() - startedAt;
-        (0, code_1.expect)(startRes.ok).equal(true);
+        strict_1.default.equal(startRes.ok, true);
         // returned before the 250 ms task delay — not awaiting tasks
-        (0, code_1.expect)(elapsed).lessThan(200);
-        (0, code_1.expect)(executionCount).equal(0);
+        strict_1.default.ok(elapsed < 200);
+        strict_1.default.equal(executionCount, 0);
         // Poll for background completion; a fixed sleep races a slow CI.
         const finalRun = await (0, utils_1.waitFor)(() => seneca.entity('sys/traverse').load$(runEnt.id), (r) => r.status === 'completed', { timeout: 5000 });
-        (0, code_1.expect)(executionCount).equal(3); // root + 2 children
+        strict_1.default.equal(executionCount, 3); // root + 2 children
         // completion barrier: run finishes once every task reports done
-        (0, code_1.expect)(finalRun.status).equal('completed');
-        (0, code_1.expect)(finalRun.completed_at).exist();
+        strict_1.default.equal(finalRun.status, 'completed');
+        strict_1.default.ok(null != finalRun.completed_at);
     });
     (0, node_test_1.test)('completes-only-after-all-tasks-done', async () => {
         const seneca = (0, utils_1.makeSeneca)()
@@ -489,20 +489,20 @@ const utils_1 = require("./utils");
         const tasks = await seneca
             .entity('sys/traversetask')
             .list$({ run_id: runId });
-        (0, code_1.expect)(tasks.length).equal(2); // root + 1 child
+        strict_1.default.equal(tasks.length, 2); // root + 1 child
         // Complete the first task — run must stay active.
         const firstRes = await seneca.post('sys:traverse,on:task,do:complete', {
             taskId: tasks[0].id,
         });
-        (0, code_1.expect)(firstRes.ok).equal(true);
+        strict_1.default.equal(firstRes.ok, true);
         const afterFirst = await seneca.entity('sys/traverse').load$(runId);
-        (0, code_1.expect)(afterFirst.status).equal('active');
+        strict_1.default.equal(afterFirst.status, 'active');
         // Complete the last task — run advances to completed.
         await seneca.post('sys:traverse,on:task,do:complete', {
             taskId: tasks[1].id,
         });
         const afterLast = await seneca.entity('sys/traverse').load$(runId);
-        (0, code_1.expect)(afterLast.status).equal('completed');
+        strict_1.default.equal(afterLast.status, 'completed');
     });
     (0, node_test_1.test)('empty-run-completes-immediately', async () => {
         const seneca = (0, utils_1.makeSeneca)().use(__1.default, {
@@ -515,11 +515,11 @@ const utils_1 = require("./utils");
             rootEntityId: '123',
             taskMsg: 'aim:task,noop:test',
         });
-        (0, code_1.expect)(createRes.run.total_tasks).equal(0);
+        strict_1.default.equal(createRes.run.total_tasks, 0);
         const startRes = await seneca.post('sys:traverse,on:run,do:start', {
             runId: createRes.run.id,
         });
-        (0, code_1.expect)(startRes.run.status).equal('completed');
+        strict_1.default.equal(startRes.run.status, 'completed');
     });
     // Reverse-BFS guarantee: a parent never runs before its children — so a
     // destructive task can't strand a dangling reference.
@@ -542,7 +542,7 @@ const utils_1 = require("./utils");
                 run_id: task.run_id,
             });
             const violation = deeper.find((t) => t.seq > task.seq && t.status !== 'done');
-            (0, code_1.expect)(violation).equal(undefined);
+            strict_1.default.equal(violation, undefined);
             executed.push(task.child_canon);
             await (0, utils_1.sleep)(Math.random() * 10);
             await this.post('sys:traverse,on:task,do:complete', {
@@ -565,9 +565,9 @@ const utils_1 = require("./utils");
         });
         await (0, utils_1.waitFor)(() => seneca.entity('sys/traverse').load$(createRes.run.id), (r) => r.status === 'completed');
         // Deepest-first: e2 (seq 2) then e1 (seq 1) then the root e0 (seq 0).
-        (0, code_1.expect)(executed).equal(['foo/e2', 'foo/e1', 'foo/e0']);
+        strict_1.default.deepEqual(executed, ['foo/e2', 'foo/e1', 'foo/e0']);
         const run = await seneca.entity('sys/traverse').load$(createRes.run.id);
-        (0, code_1.expect)(run.status).equal('completed');
+        strict_1.default.equal(run.status, 'completed');
     });
     (0, node_test_1.test)('complete-unknown-task', async () => {
         const seneca = (0, utils_1.makeSeneca)().use(__1.default);
@@ -577,7 +577,7 @@ const utils_1 = require("./utils");
         const res = await seneca.post('sys:traverse,on:task,do:complete', {
             taskId: 'does-not-exist',
         });
-        (0, code_1.expect)(res.ok).equal(true);
+        strict_1.default.equal(res.ok, true);
     });
     (0, node_test_1.test)('dispatch-pin-override', async () => {
         const dispatched = [];
@@ -615,7 +615,7 @@ const utils_1 = require("./utils");
         await (0, utils_1.waitFor)(async () => dispatched.length, (n) => n >= 2);
         // Override intercepts every dispatch; default transport never called.
         // Reverse-BFS: the child (seq 1) dispatches before the root (seq 0).
-        (0, code_1.expect)(dispatched).equal(['foo/b1', 'foo/b0']);
+        strict_1.default.deepEqual(dispatched, ['foo/b1', 'foo/b0']);
     });
     (0, node_test_1.test)('restart-run-previously-stopped', async () => {
         let dispatchedCount = 0;
@@ -659,7 +659,7 @@ const utils_1 = require("./utils");
         const tasksRunStart = await seneca.entity('sys/traversetask').list$({
             run_id: runEnt.id,
         });
-        (0, code_1.expect)(tasksRunStart.length).equal(3);
+        strict_1.default.equal(tasksRunStart.length, 3);
         seneca.post('sys:traverse,on:run,do:start', { runId: runEnt.id });
         // Stop while the first task is held in its handler.
         await firstSeen;
@@ -671,9 +671,9 @@ const utils_1 = require("./utils");
         });
         // Stop halts dispatch: tasks remain pending, the run does not complete.
         const pending = tasksRunStop.filter((t) => t.status === 'pending');
-        (0, code_1.expect)(pending.length >= 1).equal(true);
+        strict_1.default.equal(pending.length >= 1, true);
         const runStopRes = await seneca.entity('sys/traverse').load$(runEnt.id);
-        (0, code_1.expect)(runStopRes.status).equal('stopped');
+        strict_1.default.equal(runStopRes.status, 'stopped');
         releaseFirst();
         await seneca.post('sys:traverse,on:run,do:start', {
             runId: runEnt.id,
@@ -682,18 +682,18 @@ const utils_1 = require("./utils");
         const tasksRestart = await seneca.entity('sys/traversetask').list$({
             run_id: runEnt.id,
         });
-        (0, code_1.expect)(tasksRestart.length).equal(tasksRunStart.length);
+        strict_1.default.equal(tasksRestart.length, tasksRunStart.length);
         tasksRestart.forEach((task) => {
-            (0, code_1.expect)(task.status).equal('done');
+            strict_1.default.equal(task.status, 'done');
         });
-        (0, code_1.expect)(tasksRestart.map((t) => t.id).sort()).equal(tasksRunStart.map((t) => t.id).sort());
+        strict_1.default.deepEqual(tasksRestart.map((t) => t.id).sort(), tasksRunStart.map((t) => t.id).sort());
         // Topological order (default): each parent completes before its children.
         const bySeq = [...tasksRestart].sort((a, b) => a.seq - b.seq);
         for (let i = 1; i < bySeq.length; i++) {
-            (0, code_1.expect)(bySeq[i].done_at > bySeq[i - 1].done_at).equal(true);
+            strict_1.default.equal(bySeq[i].done_at > bySeq[i - 1].done_at, true);
         }
         const run = await seneca.entity('sys/traverse').load$(runEnt.id);
-        (0, code_1.expect)(run.status).equal('completed');
+        strict_1.default.equal(run.status, 'completed');
     });
     // A slow dispatch handler makes the flush observable: with awaitDispatch the
     // dispatch has already run when do:start resolves; by default it has not.
@@ -728,9 +728,9 @@ const utils_1 = require("./utils");
             return dispatched;
         }
         // awaitDispatch: do:start awaits the slow dispatch, so it has already run.
-        (0, code_1.expect)(await run(true)).equal(['foo/b0']);
+        strict_1.default.deepEqual(await run(true), ['foo/b0']);
         // Default: do:start returns before the slow dispatch completes.
-        (0, code_1.expect)(await run(false)).equal([]);
+        strict_1.default.deepEqual(await run(false), []);
     });
 });
 //# sourceMappingURL=run-lifecycle.test.js.map

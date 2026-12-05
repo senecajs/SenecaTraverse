@@ -5,7 +5,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 const node_test_1 = require("node:test");
-const code_1 = require("@hapi/code");
+const strict_1 = __importDefault(require("node:assert/strict"));
 const __1 = __importDefault(require(".."));
 const utils_1 = require("./utils");
 (0, node_test_1.describe)('Traverse: atomic rollback', () => {
@@ -28,14 +28,14 @@ const utils_1 = require("./utils");
             rootEntityId: 'root1',
             taskMsg: 'aim:task,run:test',
         });
-        (0, code_1.expect)(createRes.ok).equal(true);
-        (0, code_1.expect)(createRes.tasksCreated).equal(2); // root + child
-        (0, code_1.expect)(createRes.tasksFailed).equal(0);
+        strict_1.default.equal(createRes.ok, true);
+        strict_1.default.equal(createRes.tasksCreated, 2); // root + child
+        strict_1.default.equal(createRes.tasksFailed, 0);
         await seneca.post('sys:traverse,on:run,do:start', {
             runId: createRes.run.id,
         });
         const run = await (0, utils_1.waitFor)(() => seneca.entity('sys/traverse').load$(createRes.run.id), (r) => r.status === 'completed');
-        (0, code_1.expect)(run.status).equal('completed');
+        strict_1.default.equal(run.status, 'completed');
     });
     (0, node_test_1.test)('stop-halts-the-run', async () => {
         // A stop mid-run halts dispatch: not every task runs and the run ends
@@ -78,7 +78,7 @@ const utils_1 = require("./utils");
             rootEntityId: 'root3',
             taskMsg: 'aim:task,stop:test',
         });
-        (0, code_1.expect)(createRes.tasksCreated).equal(4); // root + d1 + d2 + d3
+        strict_1.default.equal(createRes.tasksCreated, 4); // root + d1 + d2 + d3
         seneca.post('sys:traverse,on:run,do:start', { runId: createRes.run.id });
         // Stop while the first task is held in its handler.
         await firstSeen;
@@ -89,8 +89,8 @@ const utils_1 = require("./utils");
         // The released task completes; dispatchNext sees a stopped run and does not
         // chain the next one.
         const run = await (0, utils_1.waitFor)(() => seneca.entity('sys/traverse').load$(createRes.run.id), (r) => r.completed_tasks >= 1);
-        (0, code_1.expect)(run.status).equal('stopped');
-        (0, code_1.expect)(dispatched.length).lessThan(4);
+        strict_1.default.equal(run.status, 'stopped');
+        strict_1.default.ok(dispatched.length < 4);
     });
     (0, node_test_1.test)('create-run-rolls-back-all-on-partial-failure', async () => {
         // Force one task save to fail; rollback must remove every created task AND
@@ -122,14 +122,14 @@ const utils_1 = require("./utils");
             rootEntityId: 'root5',
             taskMsg: 'aim:task,rollback:fail',
         });
-        (0, code_1.expect)(createRes.ok).equal(false);
-        (0, code_1.expect)(createRes.why).equal('task-create-failed');
-        (0, code_1.expect)(createRes.tasksCreated).equal(0);
-        (0, code_1.expect)(createRes.tasksFailed).equal(1);
+        strict_1.default.equal(createRes.ok, false);
+        strict_1.default.equal(createRes.why, 'task-create-failed');
+        strict_1.default.equal(createRes.tasksCreated, 0);
+        strict_1.default.equal(createRes.tasksFailed, 1);
         const runs = await seneca.entity('sys/traverse').list$({});
-        (0, code_1.expect)(runs.length).equal(0);
+        strict_1.default.equal(runs.length, 0);
         const leaked = await seneca.entity('sys/traversetask').list$({});
-        (0, code_1.expect)(leaked.length).equal(0);
+        strict_1.default.equal(leaked.length, 0);
     });
     (0, node_test_1.test)('create-run-no-leaked-tasks-on-success', async () => {
         const seneca = (0, utils_1.makeSeneca)()
@@ -156,14 +156,14 @@ const utils_1 = require("./utils");
             rootEntityId: 'root4',
             taskMsg: 'aim:task,rollback:test',
         });
-        (0, code_1.expect)(createRes.ok).equal(true);
-        (0, code_1.expect)(createRes.tasksFailed).equal(0);
-        (0, code_1.expect)(createRes.tasksCreated).equal(3); // root + 2 children
-        (0, code_1.expect)(createRes.run.total_tasks).equal(3);
+        strict_1.default.equal(createRes.ok, true);
+        strict_1.default.equal(createRes.tasksFailed, 0);
+        strict_1.default.equal(createRes.tasksCreated, 3); // root + 2 children
+        strict_1.default.equal(createRes.run.total_tasks, 3);
         const allTasks = await seneca
             .entity('sys/traversetask')
             .list$({ run_id: createRes.run.id });
-        (0, code_1.expect)(allTasks.length).equal(3);
+        strict_1.default.equal(allTasks.length, 3);
     });
 });
 //# sourceMappingURL=rollback.test.js.map

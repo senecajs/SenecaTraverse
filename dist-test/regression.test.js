@@ -5,7 +5,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 const node_test_1 = require("node:test");
-const code_1 = require("@hapi/code");
+const strict_1 = __importDefault(require("node:assert/strict"));
 const __1 = __importDefault(require(".."));
 const utils_1 = require("./utils");
 (0, node_test_1.describe)('Traverse: regression', () => {
@@ -24,8 +24,8 @@ const utils_1 = require("./utils");
         });
         await seneca.ready();
         // The caller's array must be untouched by plugin initialisation.
-        (0, code_1.expect)(parental.length).equal(2);
-        (0, code_1.expect)(parental).equal([
+        strict_1.default.equal(parental.length, 2);
+        strict_1.default.deepEqual(parental, [
             ['foo/bar0', 'foo/bar1'],
             ['foo/bar0', 'foo/bar2'],
         ]);
@@ -34,8 +34,8 @@ const utils_1 = require("./utils");
         const depsRes = await seneca.post('sys:traverse,find:deps', {
             rootEntity: 'sys/traverse',
         });
-        (0, code_1.expect)(depsRes.ok).true();
-        (0, code_1.expect)(depsRes.deps).equal([['sys/traverse', 'sys/traversetask']]);
+        strict_1.default.equal(depsRes.ok, true);
+        strict_1.default.deepEqual(depsRes.deps, [['sys/traverse', 'sys/traversetask']]);
     });
     // Bug: processRunTasks reloads the parent each iteration to detect concurrent
     // changes. When the run entity is removed mid-traversal the reload returns
@@ -85,7 +85,7 @@ const utils_1 = require("./utils");
         finally {
             process.removeListener('unhandledRejection', onRejection);
         }
-        (0, code_1.expect)(rejections).equal([]);
+        strict_1.default.deepEqual(rejections, []);
     });
 });
 //# sourceMappingURL=regression.test.js.map

@@ -5,7 +5,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 const node_test_1 = require("node:test");
-const code_1 = require("@hapi/code");
+const strict_1 = __importDefault(require("node:assert/strict"));
 const __1 = __importDefault(require(".."));
 const utils_1 = require("./utils");
 // Completion must not scan the whole task table. Assert every task-table `list$`
@@ -31,12 +31,12 @@ const utils_1 = require("./utils");
             taskMsg: 'aim:task,perf:test',
         });
         const runId = createRes.run.id;
-        (0, code_1.expect)(createRes.run.total_tasks).equal(childCount);
+        strict_1.default.equal(createRes.run.total_tasks, childCount);
         await seneca.post('sys:traverse,on:run,do:start', { runId });
         const tasks = await seneca
             .entity('sys/traversetask')
             .list$({ run_id: runId });
-        (0, code_1.expect)(tasks.length).equal(childCount);
+        strict_1.default.equal(tasks.length, childCount);
         // Instrument the completion phase: record the largest task-table list$
         // result. A bounded next-task query returns one row; a full scan returns n.
         const proto = Object.getPrototypeOf(seneca.entity('sys/traversetask'));
@@ -61,16 +61,16 @@ const utils_1 = require("./utils");
             proto.list$ = origList;
         }
         const finalRun = await seneca.entity('sys/traverse').load$(runId);
-        (0, code_1.expect)(finalRun.status).equal('completed');
-        (0, code_1.expect)(finalRun.completed_tasks).equal(childCount);
+        strict_1.default.equal(finalRun.status, 'completed');
+        strict_1.default.equal(finalRun.completed_tasks, childCount);
         return maxRows;
     }
     (0, node_test_1.test)('next-task query returns at most one row, independent of run size', async () => {
         const small = await measureCompletionScans(10);
         const large = await measureCompletionScans(60);
         // limit$:1 — the query never loads a whole level or the whole table.
-        (0, code_1.expect)(small).most(1);
-        (0, code_1.expect)(large).most(1);
+        strict_1.default.ok(small <= 1);
+        strict_1.default.ok(large <= 1);
     });
 });
 //# sourceMappingURL=completion-perf.test.js.map

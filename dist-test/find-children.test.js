@@ -5,7 +5,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 const node_test_1 = require("node:test");
-const code_1 = require("@hapi/code");
+const strict_1 = __importDefault(require("node:assert/strict"));
 const __1 = __importDefault(require(".."));
 const utils_1 = require("./utils");
 (0, node_test_1.describe)('Traverse: find:children', () => {
@@ -88,7 +88,7 @@ const utils_1 = require("./utils");
             rootEntity: 'foo/bar0',
             rootEntityId: rootEntityId,
         });
-        (0, code_1.expect)(res.children).equal([
+        strict_1.default.deepEqual(res.children, [
             // Level 1
             {
                 parent_id: rootEntityId,
@@ -187,7 +187,7 @@ const utils_1 = require("./utils");
             rootEntity: 'foo/bar0',
             rootEntityId: rootEntityId,
         });
-        (0, code_1.expect)(res.children).equal([]);
+        strict_1.default.deepEqual(res.children, []);
     });
     (0, node_test_1.test)('find-children-no-matching-entities', async () => {
         const seneca = (0, utils_1.makeSeneca)().use(__1.default, {
@@ -205,7 +205,7 @@ const utils_1 = require("./utils");
             rootEntity: 'foo/bar0',
             rootEntityId: rootEntityId,
         });
-        (0, code_1.expect)(res.children).equal([]);
+        strict_1.default.deepEqual(res.children, []);
     });
     (0, node_test_1.test)('find-children-partial-tree', async () => {
         const seneca = (0, utils_1.makeSeneca)().use(__1.default, {
@@ -232,7 +232,7 @@ const utils_1 = require("./utils");
             rootEntityId: rootEntityId,
         });
         // Should only return entities that exist in the data storage
-        (0, code_1.expect)(res.children).equal([
+        strict_1.default.deepEqual(res.children, [
             {
                 parent_id: rootEntityId,
                 child_id: bar1Ent.id,
@@ -272,7 +272,7 @@ const utils_1 = require("./utils");
             // rootEntity omitted - should default to 'sys/user'
             rootEntityId: rootEntityId,
         });
-        (0, code_1.expect)(res.children).equal([
+        strict_1.default.deepEqual(res.children, [
             {
                 parent_id: rootEntityId,
                 child_id: projectEnt.id,
@@ -323,7 +323,7 @@ const utils_1 = require("./utils");
             rootEntityId: rootEntityId,
         });
         // Should not include other parent children
-        (0, code_1.expect)(res.children).equal([
+        strict_1.default.deepEqual(res.children, [
             {
                 parent_id: rootEntityId,
                 child_id: bar1Ent.id,
@@ -353,7 +353,7 @@ const utils_1 = require("./utils");
             rootEntity: 'foo/bar0',
             rootEntityId: rootEntityId,
         });
-        (0, code_1.expect)(res.children).equal([
+        strict_1.default.deepEqual(res.children, [
             {
                 parent_id: rootEntityId,
                 child_id: bar1Ent.id,
@@ -395,7 +395,7 @@ const utils_1 = require("./utils");
             rootEntity: 'foo/bar0',
             rootEntityId: rootEntityId,
         });
-        (0, code_1.expect)(res.children).equal([
+        strict_1.default.deepEqual(res.children, [
             {
                 parent_id: rootEntityId,
                 child_id: bar1Ent.id,
@@ -457,7 +457,7 @@ const utils_1 = require("./utils");
             rootEntity: 'foo/bar0',
             rootEntityId: rootEntityId,
         });
-        (0, code_1.expect)(res.children).equal([
+        strict_1.default.deepEqual(res.children, [
             {
                 parent_id: rootEntityId,
                 child_id: bar1Ent.id,
@@ -508,7 +508,7 @@ const utils_1 = require("./utils");
             rootEntity: 'foo/bar0',
             rootEntityId: rootEntityId,
         });
-        (0, code_1.expect)(res.children).equal([
+        strict_1.default.deepEqual(res.children, [
             {
                 parent_id: rootEntityId,
                 child_id: bar1Ent1.id,
@@ -590,7 +590,7 @@ const utils_1 = require("./utils");
             rootEntity: 'foo/bar0',
             rootEntityId: rootEntityId,
         });
-        (0, code_1.expect)(res.children).equal([
+        strict_1.default.deepEqual(res.children, [
             // Level 1: All bar1 children of bar0
             {
                 parent_id: rootEntityId,
@@ -718,7 +718,7 @@ const utils_1 = require("./utils");
         });
         // Should traverse from C,
         // including C->A but NOT A->C
-        (0, code_1.expect)(res.children).equal([
+        strict_1.default.deepEqual(res.children, [
             {
                 parent_id: rootEntityId,
                 child_id: aEnt.id,
