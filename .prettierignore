@@ -2,3 +2,6 @@
 dist
 dist-test
 coverage
+
+# Shared with other repositories, kept byte-identical:
+.github
