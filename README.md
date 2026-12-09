@@ -40,15 +40,14 @@ Review the [unit tests](test/) for more examples.
 
 ## Options
 
-* `debug` : boolean
-* `rootExecute` : boolean
-* `rootEntity` : string
-* `reverse` : boolean
-* `awaitDispatch` : boolean
+* `debug` : boolean <i><small>false</small></i>
+* `rootExecute` : boolean <i><small>true</small></i>
+* `rootEntity` : string <i><small>"sys/user"</small></i>
+* `reverse` : boolean <i><small>false</small></i>
+* `awaitDispatch` : boolean <i><small>false</small></i>
 * `taskMsgAllow` : array
-* `relations` : object
+* `relations.parental` : array
 * `customRef` : object
-* `init$` : boolean
 
 
 <!--END:options-->
@@ -135,6 +134,7 @@ allowlist (the default) permits any pattern and assumes a trusted caller.
 No description provided.
 
 
+
 #### Parameters
 
 
@@ -145,6 +145,7 @@ No description provided.
 ### &laquo; `sys:traverse,do:claim,on:run` &raquo;
 
 No description provided.
+
 
 
 #### Parameters
@@ -159,6 +160,7 @@ No description provided.
 No description provided.
 
 
+
 #### Parameters
 
 
@@ -169,6 +171,7 @@ No description provided.
 ### &laquo; `sys:traverse,do:create,on:run` &raquo;
 
 Create a run process and generate tasks for each child entity to be executed.
+
 
 
 #### Parameters
@@ -184,6 +187,7 @@ Create a run process and generate tasks for each child entity to be executed.
 No description provided.
 
 
+
 #### Parameters
 
 
@@ -194,6 +198,7 @@ No description provided.
 ### &laquo; `sys:traverse,do:execute,on:task` &raquo;
 
 Execute a single Run task.
+
 
 
 #### Parameters
@@ -208,6 +213,7 @@ Execute a single Run task.
 Start a Run process execution, dispatching the next pending child task.
 
 
+
 #### Parameters
 
 
@@ -220,6 +226,7 @@ Start a Run process execution, dispatching the next pending child task.
 Stop a Run process execution, preventing the dispatching of the next pending child task.
 
 
+
 #### Parameters
 
 
@@ -230,6 +237,7 @@ Stop a Run process execution, preventing the dispatching of the next pending chi
 ### &laquo; `sys:traverse,find:children` &raquo;
 
 Returns all discovered child instances with their parent relationship.
+
 
 
 #### Parameters
